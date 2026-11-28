@@ -59,10 +59,14 @@ The second run sets up everything below and prints a permanent invite link.
 
 ## Left to do by hand
 
-* Server icon.
+* Server icon (done; source is `apps/web/src/app/icon.svg`).
 * Give yourself the `admin` role (right click your name → Roles).
 * Onboarding (Server Settings → Onboarding): one question, "Which sim do you race?", with optional roles for pings.
 * Race nights as Discord Scheduled Events, so members get reminders.
+
+## Brand art
+
+[`tools/discord/brand`](../tools/discord/brand) holds the banner and invite background as HTML, rendered to PNG with `bash tools/discord/brand/render.sh`. The setup script uploads each one as soon as the server's boost level allows it: the invite background at level 1 (2 boosts), the banner at level 2 (7 boosts). Re-run the script after boosting.
 
 ## 4. Put the invite on the website
 

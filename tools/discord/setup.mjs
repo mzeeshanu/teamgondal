@@ -8,6 +8,8 @@
 //   DISCORD_BOT_TOKEN=...
 //   DISCORD_GUILD_ID=...   (leave out on the first run to get the bot invite link)
 
+import { readFileSync } from "node:fs";
+
 const API = "https://discord.com/api/v10";
 const token = process.env.DISCORD_BOT_TOKEN;
 const guildId = process.env.DISCORD_GUILD_ID;
@@ -272,6 +274,22 @@ async function main() {
       .replace("<#CLIPS>", `<#${byName["clips-and-screenshots"].id}>`);
   await postOnce(byName.welcome, link(WELCOME));
   await postOnce(byName.rules, link(RULES));
+
+  // Brand art, uploaded once the server's boost level unlocks it (see tools/discord/brand).
+  const art = [
+    { field: "splash", file: "invite-splash.png", tier: 1, label: "invite background" },
+    { field: "banner", file: "banner.png", tier: 2, label: "banner" },
+  ];
+  for (const { field, file, tier, label } of art) {
+    if (guild[field]) continue;
+    if (guild.premium_tier < tier) {
+      console.log(`  ${label} waits for boost level ${tier} (now ${guild.premium_tier})`);
+      continue;
+    }
+    const png = readFileSync(new URL(`./brand/${file}`, import.meta.url)).toString("base64");
+    await discord("PATCH", `/guilds/${guildId}`, { [field]: `data:image/png;base64,${png}` });
+    console.log(`  uploaded ${label}`);
+  }
 
   // A permanent invite into #welcome. Discord returns the existing one when settings match.
   const invite = await discord("POST", `/channels/${byName.welcome.id}/invites`, { max_age: 0, max_uses: 0, unique: false });
