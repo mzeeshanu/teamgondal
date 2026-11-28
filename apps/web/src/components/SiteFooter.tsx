@@ -3,7 +3,7 @@ import type { Platform } from "@/lib/crew";
 import { site } from "@/lib/site";
 
 const follow: { platform: Platform; href: string; label: string }[] = [
-  { platform: "discord", href: site.discordInvite, label: "Discord" },
+  { platform: "discord", href: "/discord", label: "Discord" },
   { platform: "youtube", href: site.links.youtube, label: "YouTube" },
   { platform: "instagram", href: site.links.instagram, label: "Instagram" },
   { platform: "tiktok", href: site.links.tiktok, label: "TikTok" },

@@ -42,7 +42,7 @@ export default async function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={site.discordInvite}
+                href="/discord"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-md bg-racing px-6 py-3 font-bold text-ink hover:bg-yellow-300"
@@ -140,7 +140,7 @@ export default async function Home() {
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-line p-8">
             <p className="text-muted">No events scheduled yet. Race nights are called on Discord first.</p>
             <a
-              href={site.discordInvite}
+              href="/discord"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-md border border-line px-4 py-2 text-sm font-bold hover:border-[#5865f2]"
