@@ -14,11 +14,17 @@ export default function JoinPage() {
         welcome. Race clean and respect your fellow drivers.
       </p>
       <a
-        href={site.discordInvite}
+        href="/discord"
         className="mt-8 inline-block rounded-md bg-electric px-6 py-3 font-bold text-white hover:bg-blue-500"
       >
         Join the Discord
       </a>
+      <p className="mt-3 text-sm text-muted">
+        Invite a friend:{" "}
+        <a href="/discord" className="font-bold text-white hover:text-racing">
+          {new URL("/discord", site.url).host}/discord
+        </a>
+      </p>
       <h2 className="font-display mt-12 text-2xl font-extrabold">What you need</h2>
       <ul className="mt-4 list-disc space-y-2 pl-6 text-muted">
         <li>Assetto Corsa with Content Manager and Custom Shaders Patch</li>
