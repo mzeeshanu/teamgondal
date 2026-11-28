@@ -70,4 +70,4 @@ The second run sets up everything below and prints a permanent invite link.
 railway variable set NEXT_PUBLIC_DISCORD_INVITE=https://discord.gg/XXXXXX --service web
 ```
 
-The web service rebuilds with the link. A custom link such as `discord.gg/teamgondal` needs Server Boost level 3; until then use the generated code.
+The web service rebuilds with the link. Share **teamgondal.com/discord**: it redirects to whatever invite is set, so it never changes. A custom link such as `discord.gg/teamgondal` needs Server Boost level 3.
