@@ -7,7 +7,7 @@ teamgondal.com, without opening the AssettoHosting panel.
 
 | Page | Who | What |
 |---|---|---|
-| `/race-control` | Anyone with the link (no sign in, not in the menu, not indexed) | Set up a race from any track and cars on the server, start any mode now, set each mode's weekly days and start time, go back to the schedule after an override. |
+| `/race-control` | Anyone (no sign in; in the menu, not indexed by search engines) | Set up a race from any track and cars on the server, start any mode now, set each mode's weekly days and start time, go back to the schedule after an override. |
 | `/races` | Everyone | What's coming up this week, each mode's cars and track, and which mods to install. |
 
 ## How it works
