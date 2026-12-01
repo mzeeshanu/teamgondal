@@ -1,0 +1,53 @@
+# Race control
+
+Switch the Assetto Corsa server between race modes and set its weekly schedule from
+teamgondal.com, without opening the AssettoHosting panel.
+
+## Pages
+
+| Page | Who | What |
+|---|---|---|
+| `/race-control` | Admins (sign in with `RACE_CONTROL_KEY`) | Start any mode now, set each mode's weekly days and start time, go back to the schedule after an override. |
+| `/races` | Everyone | What's coming up this week, each mode's cars and track, and which mods to install. |
+
+## How it works
+
+- **Race modes are the panel's custom races.** Each mode in `tools/ac/presets.json` becomes a custom race in the panel, matched by name.
+- **The schedule lives in the panel too.** The panel's scheduler starts races on time, even when the website is down. Each mode can have one weekly rule: some days at one time.
+- **The panel repeats schedules in UTC.** The website converts days and times to and from `AC_SCHEDULE_TZ` (default `America/Denver`).
+  - After a daylight saving change, a start shows an hour off. Open race control and press Save on that mode again to fix it.
+- **Start now overrides the schedule.** The mode stays on until the next scheduled start.
+  - "Back to schedule" starts whichever mode the schedule says should be on now.
+- **The website signs in to the panel as `teamgondal-web`.** That account has the Write role. The panel has no write API, so the website uses the same form posts as the panel's own buttons; see `apps/web/src/lib/acPanel.ts`.
+
+## Adding or changing a mode
+
+1. Edit `tools/ac/presets.json`. Set the name, track, layout, cars and sessions, using the folder names from `assettocorsa\content`.
+2. Install any new car or track locally with Content Manager.
+3. Run the sync. It uploads whatever the server is missing from your local install, then creates or updates the races:
+
+   ```
+   node --env-file=tools/ac/.env tools/ac/sync.mjs
+   ```
+
+   Add `--dry` to see what would change first.
+4. If a mode uses a mod, add its creator and a download link in `apps/web/src/lib/acContent.ts` so `/races` can show it.
+   - Link only to free mods or to the creator's own page.
+   - Never re-host paid mods.
+
+## Missing content in Content Manager
+
+The standard AssettoHosting plan runs Kunos' acServer, which can't tell Content Manager where to download missing mods. Only their Traffic plan (AssettoServer) can. Instead, `/races` lists each mode's mods with download links.
+
+Kunos cars and tracks come with the game and its DLC packs.
+
+## Configuration
+
+| Variable | Where | What |
+|---|---|---|
+| `AC_PANEL_USER`, `AC_PANEL_PASSWORD` | Railway `web`, `tools/ac/.env` | The panel account with the Write role. |
+| `RACE_CONTROL_KEY` | Railway `web`, `tools/ac/.env` | The key admins type at `/race-control`. Changing it signs everyone out. |
+| `AC_SCHEDULE_TZ` | Railway `web` | The time zone for schedule days and times. |
+| `AC_CONTENT_DIR` | `tools/ac/.env` | Your local `assettocorsa\content` folder, for uploads. |
+
+`tools/ac/.env` is gitignored. Copy `tools/ac/.env.example` to start one.

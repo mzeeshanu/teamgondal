@@ -19,6 +19,7 @@
 - [ ] Results pages per event, lap times and fastest laps
 - [ ] League championships with points and standings
 - [x] Live server status (players online, track, session) on the home and Join pages
+- [x] Race modes, weekly schedule and one click override from the website ([Race control](RACE_CONTROL.md))
 
 ## Phase 4: Community
 - [ ] Discord bot: event reminders, results posts, role sync

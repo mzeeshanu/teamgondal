@@ -12,7 +12,7 @@ The home of **Team Gondal**, the sim racing community from [techyGondal](https:/
 
 Everything deploys to [Railway](https://railway.com) as one project with three services: `web`, `api` and `postgres`. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
-The crew, their channels, the featured videos and the Discord servers on the home page are hand edited in `apps/web/src/lib/crew.ts` (avatars go in `apps/web/public/crew`). Discord server names and icons are read live from each invite. The Assetto Corsa server card (AssettoHosting.com) reads live status from the server's lobby port; its address and display names live in `apps/web/src/lib/acServer.ts`, and `tools/discord/setup.mjs` keeps the pinned `#ac-server` post in sync. The Elite Automotive Club invite can be swapped without a code change by setting `NEXT_PUBLIC_ELITE_DISCORD_INVITE` on the web service.
+The crew, their channels, the featured videos and the Discord servers on the home page are hand edited in `apps/web/src/lib/crew.ts` (avatars go in `apps/web/public/crew`). Discord server names and icons are read live from each invite. The Assetto Corsa server card (AssettoHosting.com) reads live status from the server's lobby port; its address and display names live in `apps/web/src/lib/acServer.ts`, and `tools/discord/setup.mjs` keeps the pinned `#ac-server` post in sync. Race modes and the weekly schedule are run from `/race-control`; see [Race control](docs/RACE_CONTROL.md). The Elite Automotive Club invite can be swapped without a code change by setting `NEXT_PUBLIC_ELITE_DISCORD_INVITE` on the web service.
 
 ## Run it locally
 
@@ -54,5 +54,6 @@ CI runs both on every push and pull request (`.github/workflows/ci.yml`).
 ## Docs
 
 * [Architecture](docs/ARCHITECTURE.md)
+* [Race control](docs/RACE_CONTROL.md)
 * [Roadmap](docs/ROADMAP.md)
 * [Deploying to Railway](docs/DEPLOY.md)

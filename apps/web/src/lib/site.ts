@@ -12,6 +12,7 @@ export const site = {
   },
   nav: [
     { href: "/live", label: "Live" },
+    { href: "/races", label: "Races" },
     { href: "/events", label: "Events" },
     { href: "/drivers", label: "Drivers" },
     { href: "/about", label: "About" },

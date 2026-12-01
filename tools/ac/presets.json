@@ -1,0 +1,59 @@
+{
+  "$comment": "Race presets for the Team Gondal server. `node --env-file=tools/ac/.env tools/ac/sync.mjs` uploads any missing cars and tracks from your local Assetto Corsa and creates or updates one panel custom race per preset (matched by name). The website starts and schedules them.",
+  "presets": [
+    {
+      "name": "Open Practice",
+      "track": "ks_nordschleife",
+      "layout": "touristenfahrten",
+      "cars": ["ks_bmw_m235i_racing"],
+      "practice": 1440,
+      "timeOfDay": "10:00"
+    },
+    {
+      "name": "Nordschleife FWD Hot Hatches",
+      "track": "ks_nordschleife",
+      "layout": "touristenfahrten",
+      "cars": ["alfa_romeo_giulietta_qv", "ks_alfa_mito_qv", "ks_abarth_595ss", "abarth500", "ks_audi_tt_cup"],
+      "practice": 1440,
+      "timeOfDay": "16:00"
+    },
+    {
+      "name": "Nordschleife Mixed Grid",
+      "track": "ks_nordschleife",
+      "layout": "touristenfahrten",
+      "cars": ["ks_toyota_ae86", "ks_mazda_mx5_nd", "ks_bmw_m4", "ks_nissan_gtr", "ks_porsche_911_gt3_rs", "ferrari_458", "ks_toyota_supra_mkiv", "ks_lamborghini_huracan_performante"],
+      "practice": 1440,
+      "timeOfDay": "18:00"
+    },
+    {
+      "name": "GT3 Race at Spa",
+      "track": "spa",
+      "layout": "",
+      "cars": ["ks_audi_r8_lms_2016", "ks_mercedes_amg_gt3", "ks_lamborghini_huracan_gt3", "ks_nissan_gtr_gt3", "ks_mclaren_650_gt3", "ks_ferrari_488_gt3", "ks_porsche_911_gt3_r_2016", "bmw_z4_gt3"],
+      "practice": 15,
+      "qualify": 10,
+      "raceMinutes": 20,
+      "timeOfDay": "15:00"
+    },
+    {
+      "name": "F1 at Monza",
+      "track": "monza",
+      "layout": "",
+      "cars": ["ks_ferrari_sf70h", "ks_ferrari_sf15t", "ks_ferrari_f138", "ks_ferrari_f2004"],
+      "practice": 10,
+      "qualify": 10,
+      "raceLaps": 10,
+      "timeOfDay": "14:00"
+    },
+    {
+      "name": "Kart Night",
+      "track": "monal",
+      "layout": "karting",
+      "cars": ["legion_rental_kart_outdoor"],
+      "practice": 10,
+      "qualify": 5,
+      "raceLaps": 15,
+      "timeOfDay": "19:00"
+    }
+  ]
+}
