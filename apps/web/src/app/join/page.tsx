@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { RaceServer } from "@/components/RaceServer";
+import { getAcServerStatus } from "@/lib/acServer";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Join" };
 
-export default function JoinPage() {
+export const revalidate = 60;
+
+export default async function JoinPage() {
+  const raceServer = await getAcServerStatus();
   return (
     <div className="mx-auto max-w-3xl px-4 py-16">
       <h1 className="font-display text-4xl font-black italic">
@@ -31,6 +36,8 @@ export default function JoinPage() {
         <li>A wheel is recommended, a controller works for open lobbies</li>
         <li>A Discord account for announcements and voice chat</li>
       </ul>
+      <h2 className="font-display mt-12 mb-4 text-2xl font-extrabold">Our Assetto Corsa server</h2>
+      <RaceServer status={raceServer} />
     </div>
   );
 }

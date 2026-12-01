@@ -63,6 +63,7 @@ const LAYOUT = [
   {
     category: "RACING",
     channels: [
+      { name: "ac-server", access: "read-only", topic: "Our Assetto Corsa server: how to join, track and cars. Kept up to date by the bot." },
       { name: "race-nights", topic: "Event posts, server name and password, start times." },
       { name: "results", access: "stewards-post", topic: "Official results, posted by stewards." },
       { name: "incidents", access: "drivers-only", topic: "Lap number, drivers involved, a short clip. Stewards review." },
@@ -143,6 +144,54 @@ function overwrites(access, roles) {
     default:
       return [];
   }
+}
+
+// Team Gondal's Assetto Corsa server on AssettoHosting.com. Same values as apps/web/src/lib/acServer.ts.
+const AC = {
+  host: "38.68.134.84",
+  httpPort: 18720,
+  gamePort: 19720,
+  liveTiming: "https://usa5.assettohosting.com:60720/",
+};
+
+async function acServerPost() {
+  const join = `https://acstuff.ru/s/q:race/online/join?ip=${AC.host}&httpPort=${AC.httpPort}`;
+  let info = null;
+  try {
+    const res = await fetch(`http://${AC.host}:${AC.httpPort}/INFO`, { signal: AbortSignal.timeout(5000) });
+    if (res.ok) info = await res.json();
+  } catch {
+    // Server stopped: post the join details without the live fields.
+  }
+  const names = { "ks_nordschleife-touristenfahrten": "Nordschleife Tourist", geosetto_slc_blockout: "Salt Lake City: State Street", ks_bmw_m235i_racing: "BMW M235i Racing" };
+  const words = (id) => names[id] ?? id.replace(/^ks_/, "").split(/[_-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+  const fields = [
+    { name: "Join", value: `[Open in Content Manager](${join})\nOr search \`${AC.host}:${AC.httpPort}\` in Content Manager → Online` },
+    { name: "Live timing", value: `[Track map, laps and chat](${AC.liveTiming})` },
+  ];
+  if (info) {
+    fields.unshift(
+      { name: "Track", value: names[info.track] ?? words(info.track.split("-")[0]), inline: true },
+      { name: "Cars", value: info.cars.map(words).join(", "), inline: true },
+      { name: "Password", value: info.pass ? "Ask in #race-nights" : "None, it's open", inline: true },
+    );
+  }
+  return {
+    content: "",
+    embeds: [
+      {
+        title: info?.name ?? "Team Gondal Assetto Corsa server",
+        url: "https://teamgondal.com/#server",
+        color: 0xffd100,
+        description:
+          "Our own Assetto Corsa server. Drop in any time for open practice; race nights are announced in <#ANNOUNCE>.\n\n" +
+          "**You need** Assetto Corsa, [Content Manager](https://assettocorsa.club/content-manager.html) and Custom Shaders Patch. " +
+          "Content Manager downloads any track or car you're missing when you join.",
+        fields,
+        footer: { text: "Live status on teamgondal.com" },
+      },
+    ],
+  };
 }
 
 async function main() {
@@ -274,6 +323,20 @@ async function main() {
       .replace("<#CLIPS>", `<#${byName["clips-and-screenshots"].id}>`);
   await postOnce(byName.welcome, link(WELCOME));
   await postOnce(byName.rules, link(RULES));
+
+  // Assetto Corsa server info in #ac-server, edited in place so re-running refreshes it.
+  const serverPost = await acServerPost();
+  serverPost.embeds[0].description = serverPost.embeds[0].description.replace("<#ANNOUNCE>", `<#${byName.announcements.id}>`);
+  const recentInfo = await discord("GET", `/channels/${byName["ac-server"].id}/messages?limit=20`);
+  const mine = recentInfo.find((m) => m.author.id === me.id);
+  if (mine) {
+    await discord("PATCH", `/channels/${byName["ac-server"].id}/messages/${mine.id}`, serverPost);
+    console.log("  updated #ac-server info");
+  } else {
+    const msg = await discord("POST", `/channels/${byName["ac-server"].id}/messages`, serverPost);
+    await discord("PUT", `/channels/${byName["ac-server"].id}/pins/${msg.id}`);
+    console.log("  posted and pinned #ac-server info");
+  }
 
   // Brand art, uploaded once the server's boost level unlocks it (see tools/discord/brand).
   const art = [

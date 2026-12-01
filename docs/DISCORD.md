@@ -42,7 +42,7 @@ The second run sets up everything below and prints a permanent invite link.
 | Category | Channels |
 | --- | --- |
 | INFO | `#welcome` and `#rules` (read only, with starter posts), `#announcements` (read only, Announcement channel) |
-| RACING | `#race-nights`, `#results` (stewards post), `#incidents` (drivers and stewards only), `#setups` |
+| RACING | `#ac-server` (read only, pinned join info for our Assetto Corsa server, refreshed on every run), `#race-nights`, `#results` (stewards post), `#incidents` (drivers and stewards only), `#setups` |
 | COMMUNITY | `#general`, `#clips-and-screenshots`, `#rigs-and-hardware` |
 | VOICE | `Race Control` (stewards speak, everyone listens), `Grid 1`, `Grid 2`, `Lounge` |
 | STAFF | `#staff` (admins and stewards only; Discord sends community updates here) |

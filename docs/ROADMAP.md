@@ -18,7 +18,7 @@
 - [ ] Ingest race results from our AssettoServer (results JSON or a server plugin)
 - [ ] Results pages per event, lap times and fastest laps
 - [ ] League championships with points and standings
-- [ ] Live server status (players online, track, session)
+- [x] Live server status (players online, track, session) on the home and Join pages
 
 ## Phase 4: Community
 - [ ] Discord bot: event reminders, results posts, role sync

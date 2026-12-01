@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EventCard } from "@/components/EventCard";
+import { RaceServer } from "@/components/RaceServer";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import {
   CrewCard,
@@ -9,6 +10,7 @@ import {
   ServerCard,
   Ticker,
 } from "@/components/CommunityBlocks";
+import { getAcServerStatus } from "@/lib/acServer";
 import { api } from "@/lib/api";
 import { crew, crewVideos, featuredPlaylist, games, servers, tickerItems } from "@/lib/crew";
 import { getInviteServer } from "@/lib/discord";
@@ -18,9 +20,10 @@ import { site } from "@/lib/site";
 export const revalidate = 60;
 
 export default async function Home() {
-  const [events, serverInfo] = await Promise.all([
+  const [events, serverInfo, raceServer] = await Promise.all([
     api.upcomingEvents().then((e) => e?.slice(0, 3) ?? []),
     Promise.all(servers.map((s) => getInviteServer(s.invite))),
+    getAcServerStatus(),
   ]);
 
   return (
@@ -90,6 +93,11 @@ export default async function Home() {
             <CrewCard key={m.name} member={m} />
           ))}
         </div>
+      </section>
+
+      <section id="server" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-16">
+        <SectionHeading kicker="Assetto Corsa" title="Our race server" />
+        <RaceServer status={raceServer} />
       </section>
 
       <section className="border-y border-line bg-panel/50 py-16">
