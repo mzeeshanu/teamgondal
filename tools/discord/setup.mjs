@@ -165,6 +165,13 @@ async function acServerPost() {
   const fields = [
     { name: "Join", value: `[Open in Content Manager](${join})\nOr search \`${AC.host}:${AC.httpPort}\` in Content Manager → Online` },
     { name: "This week and what to install", value: `[Schedule, race modes and mod downloads](${AC.races})` },
+    // Same links as apps/web/src/lib/acContent.ts. Everything else is Kunos content from the game and its DLC.
+    {
+      name: "Mods for Kart Night",
+      value:
+        "[Rental Kart Outdoor](https://www.assettoworld.com/car/rental-kart-outdoor) by Legion\n" +
+        "[Monal](https://overtake.gg/downloads/monal.45286/), which includes the 2F2F Karting track",
+    },
     { name: "Live timing", value: `[Positions, lap times and track map](${AC.liveTiming})` },
   ];
   if (info) {
