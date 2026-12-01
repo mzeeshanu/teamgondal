@@ -22,8 +22,8 @@ const KUNOS_NO_PREFIX = new Set([
 ]);
 
 const MODS: Record<string, { by?: string; url?: string }> = {
-  // No official page found yet; Legion's karts are not listed on overtake.gg.
-  legion_rental_kart_outdoor: { by: "Legion" },
+  // Free mod. Legion has no page of their own we could find, so this is AssettoWorld's listing, which credits Legion.
+  legion_rental_kart_outdoor: { by: "Legion", url: "https://www.assettoworld.com/car/rental-kart-outdoor" },
   // The Monal mod includes the 2F2F Karting layout.
   monal: { url: "https://overtake.gg/downloads/monal.45286/" },
   // Its files say author "TG", version "development-alpha": an unreleased build with no public page.
