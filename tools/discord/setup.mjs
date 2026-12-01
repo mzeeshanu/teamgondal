@@ -151,7 +151,7 @@ const AC = {
   host: "38.68.134.84",
   httpPort: 18720,
   gamePort: 19720,
-  liveTiming: "https://usa5.assettohosting.com:60720/",
+  liveTiming: "https://teamgondal.com/live",
 };
 
 async function acServerPost() {
@@ -167,7 +167,7 @@ async function acServerPost() {
   const words = (id) => names[id] ?? id.replace(/^ks_/, "").split(/[_-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
   const fields = [
     { name: "Join", value: `[Open in Content Manager](${join})\nOr search \`${AC.host}:${AC.httpPort}\` in Content Manager → Online` },
-    { name: "Live timing", value: `[Track map, laps and chat](${AC.liveTiming})` },
+    { name: "Live timing", value: `[Positions, lap times and track map](${AC.liveTiming})` },
   ];
   if (info) {
     fields.unshift(

@@ -10,8 +10,10 @@ export const acServer = {
   httpPort: Number(httpPort),
   /** Opens Content Manager straight into the server. */
   joinUrl: `https://acstuff.ru/s/q:race/online/join?ip=${host}&httpPort=${httpPort}`,
-  /** Public live timing and track map from the hosting panel. */
-  liveTimingUrl: process.env.AC_SERVER_LIVE_URL || "https://usa5.assettohosting.com:60720/",
+  /** Our own live timing page, fed by the hosting panel through /api/live. */
+  liveTimingUrl: "/live",
+  /** The hosting panel (Server Manager). Its public live feed and track maps need no login. */
+  panelUrl: (process.env.AC_SERVER_PANEL_URL || "https://usa5.assettohosting.com:60720").replace(/\/$/, ""),
 };
 
 export type AcServerStatus = {

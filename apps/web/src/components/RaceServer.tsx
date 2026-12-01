@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { acServer, type AcServerStatus } from "@/lib/acServer";
 
 /** Live card for Team Gondal's Assetto Corsa server, with one-click join through Content Manager. */
@@ -43,14 +44,12 @@ export function RaceServer({ status }: { status: AcServerStatus | null }) {
           >
             Join in Content Manager
           </a>
-          <a
+          <Link
             href={acServer.liveTimingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-md border border-line px-6 py-3 font-bold hover:border-white"
           >
             Live timing and track map
-          </a>
+          </Link>
           <p className="text-center text-sm text-muted">
             Or search <span className="font-semibold text-white">{address}</span> in Content Manager
             {status?.passwordProtected ? ". Password on Discord." : "."}
