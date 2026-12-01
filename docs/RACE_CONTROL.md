@@ -41,6 +41,12 @@ The standard AssettoHosting plan runs Kunos' acServer, which can't tell Content 
 
 Kunos cars and tracks come with the game and its DLC packs.
 
+Our own Salt Lake City track (`geosetto_slc_blockout`) downloads from the `slc` GitHub Release. To ship a new build:
+
+1. Upload it to the server: `node --env-file=tools/ac/.env tools/ac/sync.mjs upload tracks geosetto_slc_blockout`
+2. Zip the track folder as `geosetto_slc_blockout.zip`, with the folder at the top of the zip and forward-slash paths.
+3. Replace the release file. The link stays the same: `gh release upload slc geosetto_slc_blockout.zip --clobber`
+
 ## Configuration
 
 | Variable | Where | What |

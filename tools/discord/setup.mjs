@@ -172,6 +172,12 @@ async function acServerPost() {
         "[Rental Kart Outdoor](https://www.assettoworld.com/car/rental-kart-outdoor) by Legion\n" +
         "[Monal](https://overtake.gg/downloads/monal.45286/), which includes the 2F2F Karting track",
     },
+    {
+      name: "Salt Lake City track",
+      value:
+        "[Download](https://github.com/mzeeshanu/teamgondal/releases/download/slc/geosetto_slc_blockout.zip) (313 MB). " +
+        "State Street, Capitol to 2100 South, 8 grid slots. Drag the zip onto Content Manager to install.",
+    },
     { name: "Live timing", value: `[Positions, lap times and track map](${AC.liveTiming})` },
   ];
   if (info) {

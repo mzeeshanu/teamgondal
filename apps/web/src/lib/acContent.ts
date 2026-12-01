@@ -26,8 +26,11 @@ const MODS: Record<string, { by?: string; url?: string }> = {
   legion_rental_kart_outdoor: { by: "Legion", url: "https://www.assettoworld.com/car/rental-kart-outdoor" },
   // The Monal mod includes the 2F2F Karting layout.
   monal: { url: "https://overtake.gg/downloads/monal.45286/" },
-  // Its files say author "TG", version "development-alpha": an unreleased build with no public page.
-  geosetto_slc_blockout: { by: "TG (unreleased build)" },
+  // Our own Salt Lake City track. Hosted as a GitHub Release; new builds replace the zip under the same tag.
+  geosetto_slc_blockout: {
+    by: "TG (development build)",
+    url: "https://github.com/mzeeshanu/teamgondal/releases/download/slc/geosetto_slc_blockout.zip",
+  },
 };
 
 export function contentSource(id: string): ContentSource {
