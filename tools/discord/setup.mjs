@@ -149,6 +149,7 @@ const AC = {
   gamePort: 19720,
   liveTiming: "https://teamgondal.com/live",
   races: "https://teamgondal.com/races",
+  raceControl: "https://teamgondal.com/race-control",
 };
 
 async function acServerPost() {
@@ -165,6 +166,10 @@ async function acServerPost() {
   const fields = [
     { name: "Join", value: `[Open in Content Manager](${join})\nOr search \`${AC.host}:${AC.httpPort}\` in Content Manager → Online` },
     { name: "This week and what to install", value: `[Schedule, race modes and mod downloads](${AC.races})` },
+    {
+      name: "Change what's running",
+      value: `[Race control](${AC.raceControl}): start any mode now, set up a race with your own track and cars, or edit the weekly schedule. Starting a race restarts the server, so check nobody is mid-race.`,
+    },
     // Same links as apps/web/src/lib/acContent.ts. Everything else is Kunos content from the game and its DLC.
     {
       name: "Mods for Kart Night",
