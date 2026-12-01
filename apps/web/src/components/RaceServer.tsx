@@ -50,6 +50,20 @@ export function RaceServer({ status }: { status: AcServerStatus | null }) {
           >
             Live timing and track map
           </Link>
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href="/races"
+              className="inline-flex items-center justify-center rounded-md border border-line px-4 py-3 text-center text-sm font-bold hover:border-white"
+            >
+              Schedule and mods
+            </Link>
+            <Link
+              href="/race-control"
+              className="inline-flex items-center justify-center rounded-md border border-line px-4 py-3 text-center text-sm font-bold hover:border-white"
+            >
+              Race control
+            </Link>
+          </div>
           <p className="text-center text-sm text-muted">
             Or search <span className="font-semibold text-white">{address}</span> in Content Manager
             {status?.passwordProtected ? ". Password on Discord." : "."}
