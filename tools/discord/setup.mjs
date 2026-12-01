@@ -328,7 +328,8 @@ async function main() {
   const serverPost = await acServerPost();
   serverPost.embeds[0].description = serverPost.embeds[0].description.replace("<#ANNOUNCE>", `<#${byName.announcements.id}>`);
   const recentInfo = await discord("GET", `/channels/${byName["ac-server"].id}/messages?limit=20`);
-  const mine = recentInfo.find((m) => m.author.id === me.id);
+  // type 0 skips the "pinned a message" notice, which is also the bot's.
+  const mine = recentInfo.find((m) => m.author.id === me.id && m.type === 0);
   if (mine) {
     await discord("PATCH", `/channels/${byName["ac-server"].id}/messages/${mine.id}`, serverPost);
     console.log("  updated #ac-server info");
