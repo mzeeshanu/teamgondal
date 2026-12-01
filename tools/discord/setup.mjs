@@ -161,8 +161,6 @@ async function acServerPost() {
   } catch {
     // Server stopped: post the join details without the live fields.
   }
-  const names = { "ks_nordschleife-touristenfahrten": "Nordschleife Tourist", geosetto_slc_blockout: "Salt Lake City: State Street", ks_bmw_m235i_racing: "BMW M235i Racing" };
-  const words = (id) => names[id] ?? id.replace(/^ks_/, "").split(/[_-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
   const fields = [
     { name: "Join", value: `[Open in Content Manager](${join})\nOr search \`${AC.host}:${AC.httpPort}\` in Content Manager → Online` },
     { name: "This week and what to install", value: `[Schedule, race modes and mod downloads](${AC.races})` },
@@ -185,13 +183,8 @@ async function acServerPost() {
     },
     { name: "Live timing", value: `[Positions, lap times and track map](${AC.liveTiming})` },
   ];
-  if (info) {
-    fields.unshift(
-      { name: "Track", value: names[info.track] ?? words(info.track.split("-")[0]), inline: true },
-      { name: "Cars", value: info.cars.map(words).join(", "), inline: true },
-      { name: "Password", value: info.pass ? "Ask in #race-nights" : "None, it's open", inline: true },
-    );
-  }
+  // No track or cars here: the server switches modes, so the races page and live timing show what's on.
+  if (info) fields.unshift({ name: "Password", value: info.pass ? "Ask in #race-nights" : "None, it's open" });
   return {
     content: "",
     embeds: [
