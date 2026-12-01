@@ -22,9 +22,12 @@ const KUNOS_NO_PREFIX = new Set([
 ]);
 
 const MODS: Record<string, { by?: string; url?: string }> = {
+  // No official page found yet; Legion's karts are not listed on overtake.gg.
   legion_rental_kart_outdoor: { by: "Legion" },
-  monal: { by: "2F2F" },
-  geosetto_slc_blockout: { by: "GeoSetto" },
+  // The Monal mod includes the 2F2F Karting layout.
+  monal: { url: "https://overtake.gg/downloads/monal.45286/" },
+  // Its files say author "TG", version "development-alpha": an unreleased build with no public page.
+  geosetto_slc_blockout: { by: "TG (unreleased build)" },
 };
 
 export function contentSource(id: string): ContentSource {
