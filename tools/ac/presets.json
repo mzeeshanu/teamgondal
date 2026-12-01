@@ -54,6 +54,14 @@
       "qualify": 5,
       "raceLaps": 15,
       "timeOfDay": "19:00"
+    },
+    {
+      "name": "Salt Lake City Cruise",
+      "track": "geosetto_slc_blockout",
+      "layout": "",
+      "cars": ["ks_toyota_ae86", "ks_mazda_mx5_nd", "ks_bmw_m4", "ks_nissan_gtr", "ks_porsche_911_gt3_rs", "ferrari_458", "ks_toyota_supra_mkiv", "ks_lamborghini_huracan_performante"],
+      "practice": 1440,
+      "timeOfDay": "17:00"
     }
   ]
 }
