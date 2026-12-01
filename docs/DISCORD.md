@@ -1,6 +1,6 @@
 # Team Gondal Discord
 
-The community lives on Discord: announcements, race nights, voice chat, setups and results. The website's Join page links here through `NEXT_PUBLIC_DISCORD_INVITE`.
+The community lives on Discord: announcements, race nights, voice chat and setups. The website's Join page links here through `NEXT_PUBLIC_DISCORD_INVITE`.
 
 Discord stopped letting apps create servers in July 2025, so creating the empty server is a manual click. Everything after that is scripted in [`tools/discord/setup.mjs`](../tools/discord/setup.mjs), which is safe to re-run.
 
@@ -34,7 +34,7 @@ The second run sets up everything below and prints a permanent invite link.
 | Role | Color | Who | Permissions |
 | --- | --- | --- | --- |
 | `admin` | Racing yellow `#ffd100` | You | Administrator |
-| `steward` | Electric blue `#1e6bff` | Race directors, incident review | Manage Messages, Mute/Move Members, Manage Events, Timeout, Kick |
+| `steward` | Electric blue `#1e6bff` | Race directors | Manage Messages, Mute/Move Members, Manage Events, Timeout, Kick |
 | `driver` | White | Anyone who has raced with the team | Default |
 
 **Channels**
@@ -42,10 +42,12 @@ The second run sets up everything below and prints a permanent invite link.
 | Category | Channels |
 | --- | --- |
 | INFO | `#welcome` and `#rules` (read only, with starter posts), `#announcements` (read only, Announcement channel) |
-| RACING | `#ac-server` (read only, pinned join info for our Assetto Corsa server, refreshed on every run), `#race-nights`, `#results` (stewards post), `#incidents` (drivers and stewards only), `#setups` |
+| RACING | `#ac-server` (read only, pinned join info for our Assetto Corsa server, refreshed on every run), `#race-nights`, `#setups` |
 | COMMUNITY | `#general`, `#clips-and-screenshots`, `#rigs-and-hardware` |
-| VOICE | `Race Control` (stewards speak, everyone listens), `Grid 1`, `Grid 2`, `Lounge` |
+| VOICE | `Lounge` |
 | STAFF | `#staff` (admins and stewards only; Discord sends community updates here) |
+
+Channels dropped from earlier layouts (`#results`, `#incidents`, `Race Control`, `Grid 1`, `Grid 2`) are deleted when the script runs.
 
 **Settings**: Community mode on (rules and announcements channels set), verification level Medium, explicit media filter for all members.
 
@@ -53,7 +55,7 @@ The second run sets up everything below and prints a permanent invite link.
 
 1. Race clean. Give room, leave space, own your mistakes.
 2. Respect everyone, every skill level. No harassment or hate.
-3. Steward decisions are final on race night; discuss in `#incidents` afterward.
+3. Steward decisions are final on race night.
 4. No spam or self promotion outside `#clips-and-screenshots`.
 5. Follow Discord's Terms of Service.
 

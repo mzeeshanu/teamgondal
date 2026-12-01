@@ -50,7 +50,7 @@ const ROLES = [
   { name: "driver", color: 0xffffff, hoist: true, mentionable: true, permissions: "0" },
 ];
 
-// access: "read-only" (only admins post), "stewards-post", "drivers-only", "stewards-speak", "staff-only"
+// access: "read-only" (only admins post), "staff-only"
 const LAYOUT = [
   {
     category: "INFO",
@@ -65,8 +65,6 @@ const LAYOUT = [
     channels: [
       { name: "ac-server", access: "read-only", topic: "Our Assetto Corsa server: how to join, track and cars. Kept up to date by the bot." },
       { name: "race-nights", topic: "Event posts, server name and password, start times." },
-      { name: "results", access: "stewards-post", topic: "Official results, posted by stewards." },
-      { name: "incidents", access: "drivers-only", topic: "Lap number, drivers involved, a short clip. Stewards review." },
       { name: "setups", topic: "Share and ask about car setups." },
     ],
   },
@@ -76,17 +74,21 @@ const LAYOUT = [
   },
   {
     category: "VOICE",
-    channels: [
-      { name: "Race Control", type: VOICE, access: "stewards-speak" },
-      { name: "Grid 1", type: VOICE },
-      { name: "Grid 2", type: VOICE },
-      { name: "Lounge", type: VOICE },
-    ],
+    channels: [{ name: "Lounge", type: VOICE }],
   },
   {
     category: "STAFF",
     channels: [{ name: "staff", access: "staff-only", topic: "Admins and stewards. Discord sends community updates here." }],
   },
+];
+
+// Channels from earlier layouts. The script deletes them if they are still there.
+const RETIRED = [
+  { name: "results", type: TEXT },
+  { name: "incidents", type: TEXT },
+  { name: "Race Control", type: VOICE },
+  { name: "Grid 1", type: VOICE },
+  { name: "Grid 2", type: VOICE },
 ];
 
 const WELCOME = `# Welcome to Team Gondal 🏁
@@ -105,7 +107,7 @@ The sim racing community from **techyGondal**. Race nights, leagues and a home f
 const RULES = `# Rules
 **1. Race clean.** Give room, leave space, own your mistakes.
 **2. Respect everyone,** every skill level. No harassment or hate.
-**3. Steward decisions are final on race night.** Discuss in <#INCIDENTS> afterward.
+**3. Steward decisions are final on race night.**
 **4. No spam or self promotion** outside <#CLIPS>.
 **5. Follow Discord's Terms of Service.** https://discord.com/terms`;
 
@@ -133,12 +135,6 @@ function overwrites(access, roles) {
   switch (access) {
     case "read-only":
       return [deny(everyone, ...READ_ONLY)];
-    case "stewards-post":
-      return [deny(everyone, ...READ_ONLY), allow(roles.steward, ...READ_ONLY)];
-    case "drivers-only":
-      return [deny(everyone, "VIEW_CHANNEL"), allow(roles.driver, "VIEW_CHANNEL"), allow(roles.steward, "VIEW_CHANNEL")];
-    case "stewards-speak":
-      return [deny(everyone, "SPEAK"), allow(roles.steward, "SPEAK")];
     case "staff-only":
       return [deny(everyone, "VIEW_CHANNEL"), allow(roles.steward, "VIEW_CHANNEL")];
     default:
@@ -152,6 +148,7 @@ const AC = {
   httpPort: 18720,
   gamePort: 19720,
   liveTiming: "https://teamgondal.com/live",
+  races: "https://teamgondal.com/races",
 };
 
 async function acServerPost() {
@@ -167,6 +164,7 @@ async function acServerPost() {
   const words = (id) => names[id] ?? id.replace(/^ks_/, "").split(/[_-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
   const fields = [
     { name: "Join", value: `[Open in Content Manager](${join})\nOr search \`${AC.host}:${AC.httpPort}\` in Content Manager → Online` },
+    { name: "This week and what to install", value: `[Schedule, race modes and mod downloads](${AC.races})` },
     { name: "Live timing", value: `[Positions, lap times and track map](${AC.liveTiming})` },
   ];
   if (info) {
@@ -184,9 +182,10 @@ async function acServerPost() {
         url: "https://teamgondal.com/#server",
         color: 0xffd100,
         description:
-          "Our own Assetto Corsa server. Drop in any time for open practice; race nights are announced in <#ANNOUNCE>.\n\n" +
+          "Our own Assetto Corsa server. It switches race modes on a weekly schedule: open practice on weekdays, races on weekend nights. " +
+          "Race nights are announced in <#ANNOUNCE>.\n\n" +
           "**You need** Assetto Corsa, [Content Manager](https://assettocorsa.club/content-manager.html) and Custom Shaders Patch. " +
-          "Content Manager downloads any track or car you're missing when you join.",
+          `Install each mode's cars and track before you join: [teamgondal.com/races](${AC.races}) lists them, with download links for mods.`,
         fields,
         footer: { text: "Live status on teamgondal.com" },
       },
@@ -218,6 +217,14 @@ async function main() {
 
   let channels = await discord("GET", `/guilds/${guildId}/channels`);
   const byName = {};
+
+  for (const { name, type } of RETIRED) {
+    const ch = channels.find((c) => c.name === name && c.type === type);
+    if (!ch) continue;
+    await discord("DELETE", `/channels/${ch.id}`);
+    channels = channels.filter((c) => c.id !== ch.id);
+    console.log(`  deleted retired ${type === VOICE ? `voice ${name}` : `#${name}`}`);
+  }
 
   // Reuse the default channels Discord creates instead of deleting them.
   const rename = async (fromName, type, toName) => {
@@ -306,20 +313,24 @@ async function main() {
     console.log("  made #announcements an Announcement channel");
   }
 
-  // Starter messages, posted once.
+  // Starter messages: posted once, then edited in place when the text changes.
   const me = await discord("GET", "/users/@me");
   const postOnce = async (ch, content) => {
     const recent = await discord("GET", `/channels/${ch.id}/messages?limit=20`);
-    if (recent.some((m) => m.author.id === me.id)) return;
-    await discord("POST", `/channels/${ch.id}/messages`, { content });
-    console.log(`  posted in #${ch.name}`);
+    const mine = recent.find((m) => m.author.id === me.id && m.type === 0);
+    if (!mine) {
+      await discord("POST", `/channels/${ch.id}/messages`, { content });
+      console.log(`  posted in #${ch.name}`);
+    } else if (mine.content !== content) {
+      await discord("PATCH", `/channels/${ch.id}/messages/${mine.id}`, { content });
+      console.log(`  updated post in #${ch.name}`);
+    }
   };
   const link = (text) =>
     text
       .replace("<#RULES>", `<#${byName.rules.id}>`)
       .replace("<#RACE_NIGHTS>", `<#${byName["race-nights"].id}>`)
       .replace("<#GENERAL>", `<#${byName.general.id}>`)
-      .replace("<#INCIDENTS>", `<#${byName.incidents.id}>`)
       .replace("<#CLIPS>", `<#${byName["clips-and-screenshots"].id}>`);
   await postOnce(byName.welcome, link(WELCOME));
   await postOnce(byName.rules, link(RULES));
