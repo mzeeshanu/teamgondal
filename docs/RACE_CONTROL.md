@@ -7,7 +7,7 @@ teamgondal.com, without opening the AssettoHosting panel.
 
 | Page | Who | What |
 |---|---|---|
-| `/race-control` | Admins (sign in with `RACE_CONTROL_KEY`) | Start any mode now, set each mode's weekly days and start time, go back to the schedule after an override. |
+| `/race-control` | Anyone with the link (no sign in, not in the menu, not indexed) | Set up a race from any track and cars on the server, start any mode now, set each mode's weekly days and start time, go back to the schedule after an override. |
 | `/races` | Everyone | What's coming up this week, each mode's cars and track, and which mods to install. |
 
 ## How it works
@@ -16,6 +16,11 @@ teamgondal.com, without opening the AssettoHosting panel.
 - **The schedule lives in the panel too.** The panel's scheduler starts races on time, even when the website is down. Each mode can have one weekly rule: some days at one time.
 - **The panel repeats schedules in UTC.** The website converts days and times to and from `AC_SCHEDULE_TZ` (default `America/Denver`).
   - After a daylight saving change, a start shows an hour off. Open race control and press Save on that mode again to fix it.
+- **Set up a race builds a custom race from the form.** Pick a track, any cars and the session lengths, then Start now or Save as a mode.
+  - The grid fills every pit box, taking the cars in turn.
+  - It saves under the name you give. "Quick Race" is the default, so ad hoc races reuse one slot. Using a mode's name changes that mode.
+  - "Use as a starting point" on a mode fills the form with that mode's track and cars.
+  - A preset changed this way goes back to `tools/ac/presets.json` the next time the sync runs.
 - **Start now overrides the schedule.** The mode stays on until the next scheduled start.
   - "Back to schedule" starts whichever mode the schedule says should be on now.
 - **The website signs in to the panel as `teamgondal-web`.** That account has the Write role. The panel has no write API, so the website uses the same form posts as the panel's own buttons; see `apps/web/src/lib/acPanel.ts`.
@@ -52,7 +57,6 @@ Our own Salt Lake City track (`geosetto_slc_blockout`) downloads from the `slc` 
 | Variable | Where | What |
 |---|---|---|
 | `AC_PANEL_USER`, `AC_PANEL_PASSWORD` | Railway `web`, `tools/ac/.env` | The panel account with the Write role. |
-| `RACE_CONTROL_KEY` | Railway `web`, `tools/ac/.env` | The key admins type at `/race-control`. Changing it signs everyone out. |
 | `AC_SCHEDULE_TZ` | Railway `web` | The time zone for schedule days and times. |
 | `AC_CONTENT_DIR` | `tools/ac/.env` | Your local `assettocorsa\content` folder, for uploads. |
 

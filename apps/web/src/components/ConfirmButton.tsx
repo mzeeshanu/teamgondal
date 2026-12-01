@@ -8,8 +8,12 @@ export function ConfirmButton({
   children,
   pending = "Working…",
   className,
+  name,
+  value,
 }: {
   confirm?: string;
+  name?: string;
+  value?: string;
   children: React.ReactNode;
   pending?: string;
   className?: string;
@@ -18,6 +22,8 @@ export function ConfirmButton({
   return (
     <button
       type="submit"
+      name={name}
+      value={value}
       disabled={busy}
       className={className}
       onClick={(e) => {

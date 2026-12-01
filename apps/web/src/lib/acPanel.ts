@@ -129,15 +129,170 @@ export async function listRaces(): Promise<PanelRace[]> {
 
 /** Car folders and names of one race, for the downloads list. */
 export async function raceDetail(id: string): Promise<RaceDetail | null> {
-  const html = await (await panel(`/custom/new?from=${id}`)).text();
-  const m = html.match(/<script type="application\/json" id="race-data">([\s\S]*?)<\/script>/);
-  if (!m) return null;
-  const data = JSON.parse(m[1]) as { track: string; layout: string; cars: string[]; allCars: { Folder: string; Name: string }[] };
+  const data = await raceData(id).catch(() => null);
+  if (!data) return null;
   return {
     track: data.track,
     layout: data.layout,
     cars: data.cars.map((c) => ({ id: c, name: data.allCars.find((x) => x.Folder === c)?.Name ?? c })),
   };
+}
+
+// ----- building races -----
+
+type PanelCar = { Folder: string; Name: string; Brand?: string; Skins?: string[] };
+type PanelTrack = { Folder: string; Name: string; Layouts: { Folder: string; Name: string; Pitboxes: number }[] };
+type RaceData = {
+  track: string;
+  layout: string;
+  cars: string[];
+  sunAngle?: number;
+  practiceMinutes?: number;
+  maxClients?: number;
+  weather?: Record<string, unknown>[];
+  tracks: PanelTrack[];
+  allCars: PanelCar[];
+};
+
+async function raceData(from?: string): Promise<RaceData> {
+  const html = await (await panel(from ? `/custom/new?from=${encodeURIComponent(from)}` : "/custom/new")).text();
+  const m = html.match(/<script type="application\/json" id="race-data">([\s\S]*?)<\/script>/);
+  if (!m) throw new Error("Could not read the race form from the server panel.");
+  return JSON.parse(m[1]) as RaceData;
+}
+
+export type RaceSetup = {
+  name: string;
+  track: string;
+  layout: string;
+  cars: string[];
+  practice: number;
+  qualify: number;
+  race: number;
+  raceIn: "Laps" | "Time";
+  timeOfDay: string;
+};
+
+export type Catalog = {
+  tracks: { track: string; layout: string; name: string; slots: number }[];
+  cars: { id: string; name: string }[];
+  maxClients: number;
+};
+
+const sunAngle = (time: string) => {
+  const [h, m] = time.split(":").map(Number);
+  return Math.max(-80, Math.min(80, Math.round((h + m / 60 - 13) * 16)));
+};
+const fromSunAngle = (angle: number) => {
+  const mins = Math.round((13 + angle / 16) * 60);
+  return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+};
+
+/** Every track layout and car installed on the server, plus a starting setup (from a saved race, if given). */
+export async function catalog(from?: string): Promise<{ catalog: Catalog; setup: Omit<RaceSetup, "name"> }> {
+  const data = await raceData(from);
+  const tracks = data.tracks
+    .flatMap((t) => t.Layouts.map((l) => ({ track: t.Folder, layout: l.Folder || "", name: l.Name || t.Name, slots: l.Pitboxes })))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const cars = data.allCars.map((c) => ({ id: c.Folder, name: c.Name || c.Folder })).sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    catalog: { tracks, cars, maxClients: data.maxClients || 18 },
+    setup: {
+      track: data.track,
+      layout: data.layout || "",
+      cars: data.cars ?? [],
+      practice: from ? data.practiceMinutes || 30 : 30,
+      qualify: 0,
+      race: 0,
+      raceIn: "Laps",
+      timeOfDay: typeof data.sunAngle === "number" ? fromSunAngle(data.sunAngle) : "14:00",
+    },
+  };
+}
+
+/**
+ * Creates a custom race, or updates the one with the same name, and returns its id.
+ * The grid fills every pit box, cycling through the cars and their skins.
+ */
+export async function saveRace(setup: RaceSetup): Promise<string> {
+  const [data, races] = await Promise.all([raceData(), listRaces()]);
+  const track = data.tracks.find((t) => t.Folder === setup.track);
+  const layout = track?.Layouts.find((l) => (l.Folder || "") === setup.layout);
+  if (!track || !layout) throw new Error("That track is not on the server.");
+  const cars = setup.cars.map((id) => {
+    const car = data.allCars.find((c) => c.Folder === id);
+    if (!car) throw new Error(`The car ${id} is not on the server.`);
+    return car;
+  });
+  if (cars.length === 0) throw new Error("Pick at least one car.");
+  const slots = Math.min(data.maxClients || 18, layout.Pitboxes || 18);
+  const entrants = Array.from({ length: slots }, (_, i) => {
+    const car = cars[i % cars.length];
+    const skins = car.Skins?.length ? car.Skins : [""];
+    return {
+      InternalUUID: crypto.randomUUID(),
+      PitBox: i,
+      Name: "",
+      Team: "",
+      GUID: "",
+      Model: car.Folder,
+      Skin: skins[Math.floor(i / cars.length) % skins.length],
+      Ballast: 0,
+      SpectatorMode: 0,
+      Restrictor: 0,
+      FixedSetup: "",
+      IsPlaceHolder: false,
+    };
+  });
+  const existing = races.find((r) => r.name.toLowerCase() === setup.name.toLowerCase());
+
+  const f = new URLSearchParams();
+  const set = (k: string, v: string | number) => f.append(k, String(v));
+  set("UUID", existing?.id ?? "");
+  set("EntryList", JSON.stringify(entrants));
+  set("Weather", JSON.stringify([{ ...(data.weather?.[0] ?? {}), Graphics: "3_clear" }]));
+  set("Track", setup.track);
+  set("TrackLayout", setup.layout);
+  set("CustomTrackEnabled", 0);
+  set("CustomTrack", "");
+  set("CustomConfigTrack", "");
+  set("TimeAttack", 0);
+  for (const c of setup.cars) set("Cars", c);
+  set("BOOK.Enabled", 0); set("BOOK.Name", "Booking"); set("BOOK.Time", 10); set("BOOK.IsOpen", 0);
+  set("PRACTICE.Enabled", setup.practice ? 1 : 0); set("PRACTICE.Name", "Practice"); set("PRACTICE.Time", setup.practice || 10); set("PRACTICE.IsOpen", 1);
+  set("QUALIFY.Enabled", setup.qualify ? 1 : 0); set("QUALIFY.Name", "Qualify"); set("QUALIFY.Time", setup.qualify || 10); set("QUALIFY.IsOpen", 1);
+  set("QualifyMaxWaitPercentage", 200);
+  set("RACE.Enabled", setup.race ? 1 : 0); set("RACE.Name", "Race");
+  set("RACE.TimeOrLaps", setup.raceIn);
+  set("RACE.Time", setup.raceIn === "Time" && setup.race ? setup.race : 15);
+  set("RACE.Laps", setup.raceIn === "Laps" && setup.race ? setup.race : 5);
+  set("RACE.IsOpen", 2); set("RACE.WaitTime", 60);
+  set("RacePitWindowStart", 0); set("RacePitWindowEnd", 0); set("RaceOverTime", 180); set("RaceGasPenalty", 0);
+  set("ReversedGridRacePositions", 0); set("RaceExtraLap", 0);
+  set("MaxClients", slots);
+  set("PickupModeEnabled", 1); set("LockedEntryList", 0);
+  for (const k of ["DriverSwapEnabled", "DriverSwapMinTime", "DriverSwapDisqualifyTime", "DriverSwapPenaltyTime", "DriverSwapMinimumNumberOfSwaps", "DriverSwapNotEnoughSwapsPenalty"]) set(k, 0);
+  set("ABSAllowed", 1); set("TractionControlAllowed", 1); set("StabilityControlAllowed", 0); set("AutoClutchAllowed", 1); set("TyreBlanketsAllowed", 1);
+  set("SunAngle", sunAngle(setup.timeOfDay)); set("TimeOfDayMultiplier", 0);
+  set("LegalTyres", ""); set("FuelRate", 100); set("DamageMultiplier", 50); set("TyreWearRate", 100);
+  set("ForceVirtualMirror", 1);
+  set("SessionStart", 95); set("Randomness", 2); set("SessionTransfer", 90); set("LapGain", 10);
+  set("MaxBallastKilograms", 50); set("AllowedTyresOut", 3); set("MaxContactsPerKilometer", -1);
+  set("StartRule", 2); set("LoopMode", 1); set("ResultScreenTime", 60); set("DisableDRSZones", 0);
+  set("OverridePassword", 0); set("ReplacementPassword", "");
+  set("CustomRaceName", setup.name);
+  set("action", "justSave");
+
+  const res = await panel("/custom/save", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: f,
+  });
+  if (res.status >= 400) throw new Error(`The panel would not save the race (${res.status}).`);
+  if (existing) return existing.id;
+  const saved = (await listRaces()).find((r) => r.name.toLowerCase() === setup.name.toLowerCase());
+  if (!saved) throw new Error("The panel did not save the race.");
+  return saved.id;
 }
 
 export async function startRace(id: string) {
