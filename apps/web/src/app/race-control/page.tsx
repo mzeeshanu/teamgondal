@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ConfirmButton } from "@/components/ConfirmButton";
+import { PageHeading } from "@/components/Headings";
 import { catalog as getCatalog, listRaces, panelConfigured, scheduledNow, scheduleZone, WEEK, weekAhead, type PanelRace } from "@/lib/acPanel";
 import { getAcServerStatus } from "@/lib/acServer";
 import { backToSchedule, saveSchedule, setUpRace, startNow, unschedule } from "./actions";
@@ -14,12 +15,7 @@ export default async function RaceControlPage({ searchParams }: { searchParams: 
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <div className="mb-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-racing">Assetto Corsa server</p>
-        <h1 className="font-display text-4xl font-black italic">
-          Race <span className="text-racing">control</span>
-        </h1>
-      </div>
+      <PageHeading kicker="Assetto Corsa server" title="Race" accent="control" />
 
       {ok && <p className="mb-6 rounded-lg border border-green-600/50 bg-green-950/40 p-4 text-green-300">{ok}</p>}
       {error && <p className="mb-6 rounded-lg border border-red-600/50 bg-red-950/40 p-4 text-red-300">{error}</p>}
@@ -51,18 +47,18 @@ async function Control({ from }: { from?: string }) {
   return (
     <div className="space-y-10">
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-line bg-panel p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted">On the server now</p>
-          <p className="font-display mt-1 text-2xl font-extrabold italic">{running?.name ?? (status ? status.track : "Offline")}</p>
+        <div className="rounded-xl border border-line bg-panel p-6">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">On the server now</p>
+          <p className="font-display mt-1 text-2xl font-extrabold">{running?.name ?? (status ? status.track : "Offline")}</p>
           {status && (
             <p className="mt-1 text-sm text-muted">
               {status.players} / {status.maxPlayers} drivers · {status.session}
             </p>
           )}
         </div>
-        <div className="rounded-2xl border border-line bg-panel p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted">The schedule says</p>
-          <p className="font-display mt-1 text-2xl font-extrabold italic">{planned?.race.name ?? "Nothing scheduled"}</p>
+        <div className="rounded-xl border border-line bg-panel p-6">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">The schedule says</p>
+          <p className="font-display mt-1 text-2xl font-extrabold">{planned?.race.name ?? "Nothing scheduled"}</p>
           {offSchedule ? (
             <form action={backToSchedule} className="mt-3">
               <ConfirmButton
@@ -88,10 +84,10 @@ async function Control({ from }: { from?: string }) {
         </p>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {races.map((race) => (
-            <article key={race.id} className={`rounded-2xl border bg-panel p-5 ${race.running ? "border-racing" : "border-line"}`}>
+            <article key={race.id} className={`rounded-xl border bg-panel p-5 ${race.running ? "border-racing" : "border-line"}`}>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h3 className="font-display text-xl font-extrabold italic leading-tight">{race.name}</h3>
+                  <h3 className="font-display text-xl font-extrabold leading-tight">{race.name}</h3>
                   <p className="mt-1 text-sm text-muted">{race.trackName}</p>
                 </div>
                 {race.running ? (
@@ -123,7 +119,7 @@ async function Control({ from }: { from?: string }) {
               <form action={saveSchedule} className="mt-4 border-t border-line pt-4">
                 <input type="hidden" name="id" value={race.id} />
                 <input type="hidden" name="name" value={race.name} />
-                <p className="text-xs font-bold uppercase tracking-widest text-muted">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">
                   Weekly schedule
                   {race.otherSchedule && <span className="ml-2 normal-case text-yellow-300">(set in the panel, saving here replaces it)</span>}
                 </p>
@@ -144,7 +140,7 @@ async function Control({ from }: { from?: string }) {
                     aria-label={`Start time for ${race.name}`}
                     className="ml-1 rounded-md border border-line bg-ink px-2 py-1 text-sm [color-scheme:dark]"
                   />
-                  <ConfirmButton pending="Saving…" className="rounded-md border border-line px-3 py-1.5 text-xs font-bold hover:border-white disabled:opacity-60">
+                  <ConfirmButton pending="Saving…" className="rounded-md border border-line px-3 py-1.5 text-xs font-bold hover:border-cream disabled:opacity-60">
                     Save
                   </ConfirmButton>
                 </div>
@@ -153,7 +149,7 @@ async function Control({ from }: { from?: string }) {
                 <form action={unschedule} className="mt-2">
                   <input type="hidden" name="id" value={race.id} />
                   <input type="hidden" name="name" value={race.name} />
-                  <ConfirmButton pending="Removing…" className="text-xs text-muted underline hover:text-white">
+                  <ConfirmButton pending="Removing…" className="text-xs text-muted underline hover:text-cream">
                     Take off the schedule
                   </ConfirmButton>
                 </form>
@@ -168,7 +164,7 @@ async function Control({ from }: { from?: string }) {
         {ahead.length === 0 ? (
           <p className="mt-2 text-muted">Nothing scheduled. Pick days on a mode above.</p>
         ) : (
-          <ol className="mt-4 divide-y divide-line rounded-2xl border border-line bg-panel">
+          <ol className="mt-4 divide-y divide-line rounded-xl border border-line bg-panel">
             {ahead.map(({ race, at }) => (
               <li key={`${race.id}-${at.toISOString()}`} className="flex items-center justify-between gap-4 px-5 py-3">
                 <span className="font-semibold">{race.name}</span>
@@ -194,10 +190,10 @@ function RaceSetupForm({
   warning: string;
 }) {
   const field = "mt-1 w-full rounded-md border border-line bg-ink px-3 py-2 text-sm [color-scheme:dark]";
-  const label = "block text-xs font-bold uppercase tracking-widest text-muted";
+  const label = "block font-mono text-[11px] font-bold uppercase tracking-widest text-muted";
   const picked = `${setup.track}|${setup.layout}`;
   return (
-    <section id="setup" className="scroll-mt-24 rounded-2xl border border-line bg-panel p-6">
+    <section id="setup" className="scroll-mt-24 rounded-xl border border-line bg-panel p-6">
       <h2 className="font-display text-2xl font-extrabold">Set up a race</h2>
       <p className="mt-1 text-sm text-muted">
         {fromName ? `Starting from ${fromName}. ` : ""}
@@ -233,7 +229,7 @@ function RaceSetupForm({
             {catalog.cars.map((c) => (
               <label key={c.id} className="cursor-pointer">
                 <input type="checkbox" name="cars" value={c.id} defaultChecked={setup.cars.includes(c.id)} className="peer sr-only" />
-                <span className="block truncate rounded-md border border-line px-3 py-1.5 text-sm text-muted peer-checked:border-racing peer-checked:bg-racing/15 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-white">
+                <span className="block truncate rounded-md border border-line px-3 py-1.5 text-sm text-muted peer-checked:border-racing peer-checked:bg-racing/15 peer-checked:text-cream peer-focus-visible:ring-2 peer-focus-visible:ring-white">
                   {c.name}
                 </span>
               </label>
@@ -289,7 +285,7 @@ function RaceSetupForm({
             name="intent"
             value="save"
             pending="Working…"
-            className="rounded-md border border-line px-5 py-2 text-sm font-bold hover:border-white disabled:opacity-60"
+            className="rounded-md border border-line px-5 py-2 text-sm font-bold hover:border-cream disabled:opacity-60"
           >
             Save as a mode
           </ConfirmButton>

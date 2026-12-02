@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeading } from "@/components/Headings";
 import { contentSource } from "@/lib/acContent";
 import { scheduleZone, weekAhead } from "@/lib/acPanel";
 import { acServer } from "@/lib/acServer";
@@ -20,25 +21,20 @@ export default async function RacesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-racing">
-        Assetto Corsa server
-      </p>
-      <h1 className="font-display text-4xl font-black italic">
-        This week on <span className="text-racing">the server</span>
-      </h1>
-      <p className="mt-2 max-w-2xl text-muted">
-        The server switches race modes by itself on schedule. Race nights get
-        called on Discord. Install the cars and tracks for a mode before you
-        join, or Content Manager will say content is missing.
-      </p>
+      <PageHeading
+        kicker="Assetto Corsa server"
+        title="This week on"
+        accent="the server"
+        lede="The server switches race modes by itself on schedule. Race nights get called on Discord. Install the cars and tracks for a mode before you join, or Content Manager will say content is missing."
+      />
 
       {races === null ? (
-        <p className="mt-8 rounded-xl border border-dashed border-line p-8 text-muted">
+        <p className="rounded-xl border border-dashed border-line p-8 text-muted">
           The schedule is offline right now. Check back soon.
         </p>
       ) : (
         <>
-          <section className="mt-10">
+          <section>
             {ahead.length === 0 ? (
               <>
                 <h2 className="font-display text-2xl font-extrabold">
@@ -68,7 +64,7 @@ export default async function RacesPage() {
                     ({zone} time)
                   </span>
                 </summary>
-                <ol className="mt-4 divide-y divide-line rounded-2xl border border-line bg-panel">
+                <ol className="mt-4 divide-y divide-line rounded-xl border border-line bg-panel">
                   {ahead.map(({ race, at }) => (
                     <li
                       key={`${race.id}-${at.toISOString()}`}
@@ -113,10 +109,10 @@ export default async function RacesPage() {
                 return (
                   <article
                     key={race.id}
-                    className={`rounded-2xl border bg-panel p-5 ${race.running ? "border-racing" : "border-line"}`}
+                    className={`rounded-xl border bg-panel p-5 ${race.running ? "border-racing" : "border-line"}`}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-xl font-extrabold italic leading-tight">
+                      <h3 className="font-display text-xl font-extrabold leading-tight">
                         {race.name}
                       </h3>
                       {race.running && (

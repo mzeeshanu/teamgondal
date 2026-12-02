@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CrewCard } from "@/components/CommunityBlocks";
+import { PageHeading } from "@/components/Headings";
 import { api } from "@/lib/api";
 import { crew } from "@/lib/crew";
 
@@ -13,10 +14,9 @@ export default async function DriversPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="font-display text-4xl font-black italic">Drivers</h1>
-      <p className="mt-2 text-muted">The people who race under the Team Gondal colors.</p>
+      <PageHeading kicker="The drivers" title="Drivers" lede="The people who race under the Team Gondal colors." />
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {crew.map((m) => (
           <CrewCard key={m.name} member={m} />
         ))}
@@ -27,7 +27,7 @@ export default async function DriversPage() {
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           {drivers.map((d) => (
             <li key={d.id} className="flex items-center gap-4 rounded-xl border border-line bg-panel p-4">
-              <span className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-racing text-lg font-black italic text-ink">
+              <span className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-racing font-mono text-lg font-bold text-ink">
                 {d.raceNumber ?? d.displayName.charAt(0).toUpperCase()}
               </span>
               <div>

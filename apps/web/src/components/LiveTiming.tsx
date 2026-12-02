@@ -64,13 +64,13 @@ export function LiveTiming({ joinUrl }: { joinUrl: string }) {
   return (
     <div className="space-y-6">
       {data?.countdown && data.countdown.left > 0 && (
-        <div className="rounded-xl border border-racing bg-racing/10 p-4 text-center font-display text-2xl font-black italic text-racing">
+        <div className="rounded-xl border border-racing bg-racing/10 p-4 text-center font-display text-2xl font-black text-racing">
           Race starts in {Math.ceil(data.countdown.left / 1000)}
         </div>
       )}
 
       {/* Session header */}
-      <section className="overflow-hidden rounded-2xl border border-line bg-panel">
+      <section className="overflow-hidden rounded-xl border border-line bg-panel">
         <div className={`h-1.5 ${sessionBar(session?.type)}`} aria-hidden="true" />
         <div className="grid gap-6 p-6 md:grid-cols-[1fr_auto_1.2fr] md:items-center">
           <div>
@@ -86,7 +86,7 @@ export function LiveTiming({ joinUrl }: { joinUrl: string }) {
                 <span className={`rounded px-2 py-0.5 text-[10px] text-white ${sessionChip(session.type)}`}>{session.type}</span>
               )}
             </p>
-            <h2 className="font-display mt-2 text-3xl font-black italic leading-tight">
+            <h2 className="font-display mt-2 text-3xl font-black leading-tight">
               {session?.trackName || data?.trackName || "Assetto Corsa server"}
             </h2>
             <p className="mt-1 text-muted">
@@ -95,7 +95,7 @@ export function LiveTiming({ joinUrl }: { joinUrl: string }) {
           </div>
 
           <div className="text-center md:px-6">
-            <p className="text-xs font-bold uppercase tracking-widest text-muted">{clockLabel(data)}</p>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">{clockLabel(data)}</p>
             <p className={`font-display text-5xl font-black tabular-nums ${clockColour(data, sinceFetch)}`}>
               {clock(data, sinceFetch)}
             </p>
@@ -114,7 +114,7 @@ export function LiveTiming({ joinUrl }: { joinUrl: string }) {
 
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         {/* Timing */}
-        <section className="min-w-0 rounded-2xl border border-line bg-panel">
+        <section className="min-w-0 rounded-xl border border-line bg-panel">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
             <h2 className="font-display text-xl font-extrabold">Timing</h2>
             <ul className="flex flex-wrap gap-3 text-xs text-muted">
@@ -175,7 +175,7 @@ export function LiveTiming({ joinUrl }: { joinUrl: string }) {
         </section>
 
         {/* Track map */}
-        <section className="rounded-2xl border border-line bg-panel xl:sticky xl:top-20 xl:self-start">
+        <section className="rounded-xl border border-line bg-panel xl:sticky xl:top-20 xl:self-start">
           <header className="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 className="font-display text-xl font-extrabold">Track map</h2>
             <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
@@ -236,7 +236,7 @@ export function LiveTiming({ joinUrl }: { joinUrl: string }) {
       </div>
 
       {/* Session feed */}
-      <section className="rounded-2xl border border-line bg-panel">
+      <section className="rounded-xl border border-line bg-panel">
         <header className="border-b border-line px-5 py-4">
           <h2 className="font-display text-xl font-extrabold">Session feed</h2>
         </header>
@@ -279,10 +279,10 @@ function PlayerRow({
       onClick={onSelect}
       className={`cursor-pointer border-t border-line hover:bg-white/5 ${selected ? "bg-racing/10" : ""} ${gone ? "opacity-50" : ""}`}
     >
-      <td className="px-4 py-3 font-display text-lg font-black italic">
+      <td className="px-4 py-3 font-display text-lg font-black">
         {p.position || "—"}
         {!!p.posChange && (
-          <span className={`ml-1 text-xs not-italic ${p.posChange > 0 ? "text-emerald-400" : "text-red-400"}`}>
+          <span className={`ml-1 text-xs ${p.posChange > 0 ? "text-emerald-400" : "text-red-400"}`}>
             {p.posChange > 0 ? "▲" : "▼"}
             {Math.abs(p.posChange)}
           </span>
@@ -451,7 +451,7 @@ function lengthText(raw?: string) {
 }
 
 function sessionBar(type?: string) {
-  return { Practice: "bg-sky-600", Qualifying: "bg-amber-500", Race: "bg-red-600", Booking: "bg-zinc-500" }[type ?? ""] ?? "kerb";
+  return { Practice: "bg-sky-600", Qualifying: "bg-amber-500", Race: "bg-red-600", Booking: "bg-zinc-500" }[type ?? ""] ?? "bg-racing";
 }
 
 function sessionChip(type: string) {
@@ -472,7 +472,7 @@ function eventDot(kind: string) {
       cut: "bg-amber-400",
       join: "bg-sky-500",
       leave: "bg-zinc-400",
-      session: "bg-electric",
+      session: "bg-racing",
     }[kind] ?? "bg-zinc-400"
   );
 }

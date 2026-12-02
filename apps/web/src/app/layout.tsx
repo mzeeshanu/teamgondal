@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   openGraph: { title: site.name, description: site.description, url: site.url, siteName: site.name },
 };
 
+// Also colours the side bar of link embeds in Discord.
+export const viewport: Viewport = { themeColor: "#ffd100" };
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
@@ -20,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Saira:ital,wght@0,600;0,800;0,900;1,800;1,900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
         />
       </head>
       <body className="min-h-screen">

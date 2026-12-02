@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EventCard } from "@/components/EventCard";
+import { PageHeading } from "@/components/Headings";
 import { api } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Events" };
@@ -15,18 +16,17 @@ export default async function EventsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="font-display text-4xl font-black italic">Events</h1>
-      <p className="mt-2 text-muted">Race nights and league rounds. Times shown in Mountain Time.</p>
+      <PageHeading kicker="On the calendar" title="Events" lede="Race nights and league rounds. Times shown in Mountain Time." />
 
       {events === null && (
-        <p className="mt-8 rounded-xl border border-dashed border-line p-8 text-muted">
+        <p className="rounded-xl border border-dashed border-line p-8 text-muted">
           The schedule is offline right now. Check back soon.
         </p>
       )}
 
       {events !== null && (
         <>
-          <h2 className="font-display mt-10 text-2xl font-extrabold">Upcoming</h2>
+          <h2 className="font-display text-2xl font-extrabold">Upcoming</h2>
           {upcoming.length > 0 ? (
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               {upcoming.map((e) => <EventCard key={e.id} event={e} />)}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeading } from "@/components/Headings";
 import { LiveTiming } from "@/components/LiveTiming";
 import { acServer } from "@/lib/acServer";
 
@@ -10,13 +11,7 @@ export const metadata: Metadata = {
 export default function LivePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-racing">Assetto Corsa server</p>
-          <h1 className="font-display text-4xl font-black italic">
-            Live <span className="text-racing">timing</span>
-          </h1>
-        </div>
+      <PageHeading kicker="Assetto Corsa server" title="Live" accent="timing">
         <a
           href={acServer.joinUrl}
           target="_blank"
@@ -25,7 +20,7 @@ export default function LivePage() {
         >
           Join in Content Manager
         </a>
-      </div>
+      </PageHeading>
       <LiveTiming joinUrl={acServer.joinUrl} />
     </div>
   );

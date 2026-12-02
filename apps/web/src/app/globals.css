@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0b0d10;
-  --color-panel: #15181d;
-  --color-line: #2a2f37;
-  --color-muted: #a9b2bf;
+  --color-ink: #0c0d0f;
+  --color-panel: #15171b;
+  --color-line: #2a2d33;
+  --color-muted: #a3a29c;
+  --color-cream: #f3f0e8;
   --color-racing: #ffd100;
-  --color-electric: #1e6bff;
-  --font-display: "Saira", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
   background: var(--color-ink);
-  color: #ffffff;
+  color: var(--color-cream);
   scroll-behavior: smooth;
 }
 
@@ -22,8 +23,52 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Extra-wide heavy caps for headings */
 .font-display {
   font-family: var(--font-display);
+  font-stretch: 125%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+  .font-display {
+    font-stretch: 112%;
+  }
+}
+
+/* Small monospace label with a short yellow tick in front */
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.kicker::before {
+  content: "";
+  width: 1.375rem;
+  height: 3px;
+  flex: none;
+  background: var(--color-racing);
+}
+
+/* A hairline with a short yellow tick at its left end: our section divider */
+.tick-rule {
+  position: relative;
+  border-top: 1px solid var(--color-line);
+}
+.tick-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 3rem;
+  height: 3px;
+  background: var(--color-racing);
 }
 
 .ticker {
@@ -38,9 +83,4 @@ body {
   .ticker {
     animation: none;
   }
-}
-
-/* Blue and white kerb stripe used as a brand accent */
-.kerb {
-  background: repeating-linear-gradient(90deg, var(--color-electric) 0 14px, #ffffff 14px 28px);
 }
