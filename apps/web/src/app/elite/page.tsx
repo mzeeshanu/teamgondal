@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CrewVideoGrid, PlaylistPlayer } from "@/components/CommunityBlocks";
+import { CrewVideoGrid, PlaylistPlayer, Ticker } from "@/components/CommunityBlocks";
 import { EliteOnNow } from "@/components/EliteOnNow";
 import { Chapter } from "@/components/Headings";
 import { HeroVideo } from "@/components/HeroVideo";
@@ -26,6 +26,9 @@ const clips = heroClips.filter((c) => c.credit === elite.name);
 export default async function EliteHome() {
   const [live, stats, races] = await Promise.all([eliteLive(), eliteStats(), eliteRaces()]);
   const fastest = stats?.records[0];
+  // Their tracks as they are set up today, so the band changes when he changes the server.
+  const tracks = [...new Set((races ?? []).map((r) => r.trackName).filter(Boolean))];
+  const ticker = [...tracks, "Cinematic runs", "Car meets", "Techy Gondal Convoy"];
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function EliteHome() {
               <img src={elite.avatar} alt="" className="h-14 w-14 rounded-full border-2 border-racing bg-white object-cover" />
               <p className="kicker">Friends of the team</p>
             </div>
-            <h1 className="font-display mt-5 text-5xl leading-[0.88] font-black sm:text-6xl md:text-7xl">
+            <h1 className="font-display mt-5 text-[min(3rem,calc((100vw_-_2rem)/9.4))] leading-[0.88] font-black sm:text-6xl md:text-7xl">
               Elite
               <br />
               <span className="text-racing">Automotive Club</span>
@@ -126,6 +129,8 @@ export default async function EliteHome() {
           </div>
         </div>
       </section>
+
+      <Ticker items={ticker} />
 
       <div className="h-12" />
 

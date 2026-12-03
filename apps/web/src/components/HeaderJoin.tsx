@@ -52,7 +52,7 @@ export function HeaderJoin() {
   const path = usePathname();
   const onElite = path.startsWith("/elite");
   return (
-    <div className="flex items-center gap-1.5 lg:order-last">
+    <div className="flex items-center gap-1.5">
       {tools.map((t) => {
         const off = onElite && t.href === "/race-control";
         if (off) {
@@ -68,7 +68,7 @@ export function HeaderJoin() {
                 {t.icon}
                 <span className="absolute h-0.5 w-7 rotate-45 rounded bg-racing" aria-hidden="true" />
               </span>
-              <span className="hidden line-through decoration-racing decoration-2 sm:inline lg:hidden xl:inline">{t.short}</span>
+              <span className="hidden line-through decoration-racing decoration-2 sm:inline">{t.short}</span>
             </span>
           );
         }
@@ -87,7 +87,7 @@ export function HeaderJoin() {
             }`}
           >
             {t.icon}
-              <span className="hidden sm:inline lg:hidden xl:inline">{t.short}</span>
+              <span className="hidden sm:inline">{t.short}</span>
           </Link>
         );
       })}

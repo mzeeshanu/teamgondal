@@ -7,7 +7,8 @@ import { elite } from "@/lib/elite";
 
 /**
  * Team Gondal's logo with Elite Automotive Club beside it as a quieter second choice.
- * Whichever brand you are not on is dimmed; hovering brings it back.
+ * Whichever brand you are not on is dimmed; hovering brings it back. Below tablet width both
+ * names shorten the same way: "Gondal" and "Elite".
  */
 export function BrandSwitch() {
   const onElite = usePathname().startsWith("/elite");
@@ -17,9 +18,8 @@ export function BrandSwitch() {
     <>
       <img src={elite.avatar} alt="" className="h-6 w-6 shrink-0 rounded-full border border-line bg-white object-cover" />
       <span className="font-display text-xs font-black whitespace-nowrap [font-stretch:110%] sm:text-sm">
-        {/* Full name only where the menu has its own row; beside the inline menu it's just "Elite". */}
-        <span className="sr-only sm:not-sr-only md:sr-only lg:not-sr-only">{elite.short}</span>
-        <span className="hidden md:inline lg:hidden">{elite.name}</span>
+        <span className="md:hidden">{elite.short}</span>
+        <span className="hidden md:inline">{elite.name}</span>
       </span>
     </>
   );
@@ -30,7 +30,8 @@ export function BrandSwitch() {
       <Link href="/" className={`flex h-14 items-center gap-2.5 sm:h-16 sm:gap-3 ${onElite ? dim : ""}`}>
         <ApexG size={28} />
         <span className="font-display text-base font-black whitespace-nowrap sm:text-lg">
-          Team <span className="text-racing">Gondal</span>
+          <span className="hidden md:inline">Team </span>
+          <span className="text-racing">Gondal</span>
         </span>
       </Link>
       <span className="h-6 w-px shrink-0 bg-line" aria-hidden="true" />
