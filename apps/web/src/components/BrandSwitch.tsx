@@ -4,14 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ApexG } from "./ApexG";
 import { elite } from "@/lib/elite";
+import { samePageOn, tabOf } from "@/lib/sections";
 
 /**
  * Team Gondal's logo with Elite Automotive Club beside it as a quieter second choice.
  * Whichever brand you are not on is dimmed; hovering brings it back. Below tablet width both
- * names shorten the same way: "Gondal" and "Elite".
+ * names shorten the same way: "Gondal" and "Elite". Switching brand keeps the section you are on:
+ * our Leaderboard goes to Elite's Leaderboard, a home page to the other home.
  */
 export function BrandSwitch() {
-  const onElite = usePathname().startsWith("/elite");
+  const path = usePathname();
+  const onElite = tabOf(path) === "elite";
   const dim = "opacity-45 grayscale transition hover:opacity-100 hover:grayscale-0";
 
   const eliteInner = (
@@ -27,7 +30,7 @@ export function BrandSwitch() {
 
   return (
     <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
-      <Link href="/" className={`flex h-14 items-center gap-2.5 sm:h-16 sm:gap-3 ${onElite ? dim : ""}`}>
+      <Link href={samePageOn(path, "gondal")} aria-current={onElite ? undefined : "page"} className={`flex h-14 items-center gap-2.5 sm:h-16 sm:gap-3 ${onElite ? dim : ""}`}>
         <ApexG size={28} />
         <span className="font-display text-base font-black whitespace-nowrap sm:text-lg">
           <span className="hidden md:inline">Team </span>
@@ -40,7 +43,7 @@ export function BrandSwitch() {
           {eliteInner}
         </a>
       ) : (
-        <Link href={elite.href} className={eliteClass} title={elite.name} aria-current={onElite ? "page" : undefined}>
+        <Link href={samePageOn(path, "elite")} className={eliteClass} title={elite.name} aria-current={onElite ? "page" : undefined}>
           {eliteInner}
         </Link>
       )}

@@ -1,18 +1,16 @@
-import { EventCard } from "@/components/EventCard";
-import { RaceServer } from "@/components/RaceServer";
+import { HubTiles, OtherTabStrip } from "@/components/Hub";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { HeroVideo } from "@/components/HeroVideo";
 import { JoinRaceButton } from "@/components/JoinRaceButton";
 import { LiveTower } from "@/components/LiveTower";
-import { Chapter } from "@/components/Headings";
-import { CrewRow, CrewVideoGrid, PlaylistPlayer, ServerCard, Ticker } from "@/components/CommunityBlocks";
+import { Ticker } from "@/components/CommunityBlocks";
+import { contentSource } from "@/lib/acContent";
 import { scheduleZone, weekAhead } from "@/lib/acPanel";
 import { acServer, getAcServerStatus } from "@/lib/acServer";
 import { api } from "@/lib/api";
 import { heroClips } from "@/lib/clips";
-import { crew, crewVideos, featuredPlaylist, games, servers, tickerItems } from "@/lib/crew";
-import { getInviteServer } from "@/lib/discord";
-import { publicRaces } from "@/lib/races";
+import { crew, games, servers, tickerItems } from "@/lib/crew";
+import { publicRaces, publicStats } from "@/lib/races";
 import { site } from "@/lib/site";
 
 // Prerendered without data at build time; refreshed from the API at runtime.
@@ -22,27 +20,17 @@ const whenFormat = (at: Date) =>
   at.toLocaleString("en-US", { timeZone: scheduleZone, weekday: "short", hour: "numeric", minute: "2-digit" });
 
 export default async function Home() {
-  const [events, serverInfo, raceServer, races] = await Promise.all([
-    api.upcomingEvents().then((e) => e?.slice(0, 3) ?? []),
-    Promise.all(servers.map((s) => getInviteServer(s.invite))),
+  const [events, raceServer, races, stats] = await Promise.all([
+    api.upcomingEvents().then((e) => e ?? []),
     getAcServerStatus(),
     publicRaces(),
+    publicStats(),
   ]);
   const ahead = races ? weekAhead(races) : [];
   const running = races?.find((r) => r.running) ?? null;
-  const week = [
-    ...(running ? [{ key: `on-${running.id}`, when: "On now", name: running.name, detail: running.trackName, on: true }] : []),
-    ...ahead.map((a) => ({
-      key: `${a.race.id}-${a.at.toISOString()}`,
-      when: whenFormat(a.at),
-      name: a.race.name,
-      detail: a.race.trackName,
-      on: false,
-    })),
-  ]
-    // One card per race: the soonest slot for each.
-    .filter((w, i, all) => all.findIndex((x) => x.name === w.name) === i)
-    .slice(0, 3);
+  const mods = running
+    ? [...(running.detail?.cars ?? []).map((c) => c.id), running.track].filter((id) => contentSource(id).kind === "mod").length
+    : 0;
   const next = ahead[0] ? { name: ahead[0].race.name, when: whenFormat(ahead[0].at) } : null;
 
   return (
@@ -117,107 +105,27 @@ export default async function Home() {
 
       <Ticker items={tickerItems} />
 
-      <div className="h-12" />
+      <HubTiles
+        tab="gondal"
+        records={stats?.records ?? null}
+        races={[
+          { label: "On now", value: running ? running.name : raceServer ? raceServer.track : "Server is off" },
+          { label: "Session", value: raceServer ? raceServer.session : "—" },
+          { label: "Next", value: next ? `${next.name}, ${next.when}` : "Called on Discord" },
+          { label: "Mods", value: running ? (mods === 0 ? "None needed" : `${mods} to install`) : "—" },
+          ...(events.length > 0 ? [{ label: "Calendar", value: `${events.length} upcoming ${events.length === 1 ? "event" : "events"}` }] : []),
+        ]}
+        live={raceServer ? { players: raceServer.players, maxPlayers: raceServer.maxPlayers, track: raceServer.track } : null}
+        drivers={stats?.drivers ?? null}
+        about={{
+          avatars: crew.filter((m) => m.avatar).map((m) => ({ src: m.avatar!, name: m.name })),
+          blurb: "The crew and their channels, our Discord servers, videos and what we race.",
+          open: "Crew, socials and Discord",
+        }}
+        joinUrl={acServer.joinUrl}
+      />
 
-      <Chapter id="server" num="01" label="Race server" title="Our Assetto Corsa server" action={{ href: "/races", label: "Schedule and mods" }}>
-        <RaceServer status={raceServer} />
-        {week.length > 0 && (
-          <ul className="mt-4 grid gap-3 md:grid-cols-3">
-            {week.map((w) => (
-              <li
-                key={w.key}
-                className={`rounded-lg border border-line bg-panel px-4 py-3 ${w.on ? "border-l-[3px] border-l-racing" : ""}`}
-              >
-                <p className={`font-mono text-[11px] tracking-widest uppercase ${w.on ? "text-racing" : "text-muted"}`}>{w.when}</p>
-                <p className="font-display mt-1 text-base leading-tight font-extrabold [font-stretch:110%]">{w.name}</p>
-                <p className="text-sm text-muted">{w.detail}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Chapter>
-
-      <Chapter id="crew" num="02" label="The drivers" title="Meet the crew" action={{ href: "/crew", label: "Crew & socials" }}>
-        <ul className="border-t border-line">
-          {crew.map((m) => (
-            <CrewRow key={m.name} member={m} />
-          ))}
-        </ul>
-      </Chapter>
-
-      <Chapter num="03" label="Discord" title="Join a server">
-        <div className="grid gap-4 md:grid-cols-2">
-          {servers.map((s, i) => (
-            <ServerCard
-              key={s.invite}
-              invite={s.invite}
-              server={serverInfo[i]}
-              fallbackName={s.fallbackName}
-              blurb={s.blurb}
-              primary={s.primary}
-            />
-          ))}
-        </div>
-      </Chapter>
-
-      <Chapter num="04" label="Watch" title="Watch us race" action={{ href: site.links.youtube, label: "More on YouTube", external: true }}>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
-          <PlaylistPlayer id={featuredPlaylist.id} title={featuredPlaylist.title} />
-          <p className="text-muted">
-            Now playing: <span className="font-semibold text-cream">{featuredPlaylist.title}</span>, the crew on the road
-            together, filmed by Elite Automotive Club.
-          </p>
-        </div>
-        <div className="mt-10">
-          <CrewVideoGrid videos={crewVideos} />
-        </div>
-      </Chapter>
-
-      <Chapter num="05" label="On the calendar" title="Upcoming events" action={{ href: "/events", label: "All events" }}>
-        {events.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-3">
-            {events.map((e) => (
-              <EventCard key={e.id} event={e} />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-line p-8">
-            <p className="text-muted">No events scheduled yet. Race nights are called on Discord first.</p>
-            <a
-              href="/discord"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md border border-line px-4 py-2 text-sm font-bold hover:border-[#5865f2]"
-            >
-              <PlatformIcon name="discord" className="h-4 w-4" /> Get notified
-            </a>
-          </div>
-        )}
-      </Chapter>
-
-      <Chapter num="06" label="Where you'll find us" title="What we race">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {games.map((g, i) => (
-            <li key={g.name} className="rounded-xl border border-line bg-panel p-5">
-              <p className="font-mono text-[11px] tracking-widest text-muted">{String(i + 1).padStart(2, "0")}</p>
-              <h3 className="font-display mt-1 text-lg leading-tight font-extrabold text-racing [font-stretch:110%]">{g.name}</h3>
-              <p className="mt-2 text-sm text-muted">{g.detail}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {[
-            { title: "Race nights", body: "Regular lobbies on our own Assetto Corsa server. Show up, race clean, have fun." },
-            { title: "Leagues", body: "Championships with standings, so every round counts." },
-            { title: "Community", body: "Setups, tips and banter on Discord with drivers of every level." },
-          ].map((f) => (
-            <div key={f.title} className="border-l-2 border-line py-1 pl-4">
-              <h3 className="font-bold text-cream">{f.title}</h3>
-              <p className="mt-1 text-sm text-muted">{f.body}</p>
-            </div>
-          ))}
-        </div>
-      </Chapter>
+      <OtherTabStrip tab="gondal" />
     </>
   );
 }

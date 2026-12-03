@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ContentDownloads } from "@/components/ContentDownloads";
-import { PageHeading } from "@/components/Headings";
+import { SectionPage } from "@/components/SectionPage";
 import { elite } from "@/lib/elite";
 import { eliteRaces, eliteStatus, humanizeFolder } from "@/lib/elitePanel";
 
@@ -14,13 +14,12 @@ export default async function EliteRacesPage() {
   const [races, status] = await Promise.all([eliteRaces(), eliteStatus()]);
   const links = status?.links ?? {};
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <PageHeading
-        kicker={elite.name}
-        title="Race"
-        accent="setups"
-        lede="The races saved on their server. They pick which one runs and change them often. Open one to see what to install."
-      />
+    <SectionPage
+      tab="elite"
+      section="races"
+      title="Races"
+      lede="The race setups saved on their server. They pick which one runs and change them often. Open one to see what to install."
+    >
       {races === null ? (
         <p className="rounded-xl border border-dashed border-line p-8 text-muted">Their race list can&apos;t be read right now.</p>
       ) : races.length === 0 ? (
@@ -67,6 +66,6 @@ export default async function EliteRacesPage() {
         </a>
         . Got it as a zip? Drag it onto Content Manager to install, then join.
       </p>
-    </div>
+    </SectionPage>
   );
 }

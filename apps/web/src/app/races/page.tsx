@@ -1,32 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeading } from "@/components/Headings";
+import { EventCard } from "@/components/EventCard";
+import { SectionPage } from "@/components/SectionPage";
 import { contentSource } from "@/lib/acContent";
 import { scheduleZone, weekAhead } from "@/lib/acPanel";
 import { acServer } from "@/lib/acServer";
+import { api, type RaceEvent } from "@/lib/api";
 import { publicRaces } from "@/lib/races";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Races",
   description:
-    "What runs on the Team Gondal Assetto Corsa server this week, and the cars and tracks you need for each race.",
+    "What runs on the Team Gondal Assetto Corsa server this week, the cars and tracks you need for each race, and the event calendar.",
 };
 export const revalidate = 120;
 
 export default async function RacesPage() {
-  const races = await publicRaces();
+  const [races, events] = await Promise.all([publicRaces(), api.events()]);
   const ahead = races ? weekAhead(races) : [];
   const zone = scheduleZone.split("/").pop()?.replace("_", " ");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <PageHeading
-        kicker="Assetto Corsa server"
-        title="This week on"
-        accent="the server"
-        lede="The server switches race modes by itself on schedule. Race nights get called on Discord. Install the cars and tracks for a mode before you join, or Content Manager will say content is missing."
-      />
+    <SectionPage
+      tab="gondal"
+      section="races"
+      title="Races"
+      lede="The server switches race modes by itself on schedule. Race nights get called on Discord. Install the cars and tracks for a mode before you join, or Content Manager will say content is missing."
+    >
 
       {races === null ? (
         <p className="rounded-xl border border-dashed border-line p-8 text-muted">
@@ -200,6 +201,44 @@ export default async function RacesPage() {
           </section>
         </>
       )}
-    </div>
+
+      <EventsCalendar events={events} />
+    </SectionPage>
+  );
+}
+
+/** Race nights and league rounds from the events calendar (this was the Events page). */
+function EventsCalendar({ events }: { events: RaceEvent[] | null }) {
+  const now = Date.now();
+  const upcoming = events?.filter((e) => new Date(e.startsAt).getTime() >= now) ?? [];
+  const past = events?.filter((e) => new Date(e.startsAt).getTime() < now).reverse().slice(0, 6) ?? [];
+  return (
+    <section id="events" className="mt-14 scroll-mt-32">
+      <h2 className="font-display text-2xl font-extrabold">Event calendar</h2>
+      <p className="mt-1 text-sm text-muted">Race nights and league rounds. Times shown in Mountain Time.</p>
+      {events === null ? (
+        <p className="mt-4 rounded-xl border border-dashed border-line p-6 text-muted">The calendar is offline right now.</p>
+      ) : upcoming.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-dashed border-line p-6 text-muted">
+          Nothing on the calendar yet. Race nights are called on Discord first.
+        </p>
+      ) : (
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {upcoming.map((e) => (
+            <EventCard key={e.id} event={e} />
+          ))}
+        </div>
+      )}
+      {past.length > 0 && (
+        <>
+          <h3 className="font-display mt-10 text-lg font-extrabold">Past events</h3>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            {past.map((e) => (
+              <EventCard key={e.id} event={e} />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
   );
 }

@@ -33,15 +33,6 @@ export function SiteFooter() {
                 {item.label}
               </Link>
             ))}
-            <Link href="/events" className="hover:text-cream">
-              Events
-            </Link>
-            <Link href="/crew" className="hover:text-cream">
-              Crew &amp; socials
-            </Link>
-            <Link href="/join" className="hover:text-cream">
-              Join
-            </Link>
             <Link href="/race-control" className="text-muted/70 hover:text-cream">
               ⚙ Race control
             </Link>

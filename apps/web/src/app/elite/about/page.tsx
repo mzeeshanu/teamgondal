@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CrewVideoGrid, PlaylistPlayer } from "@/components/CommunityBlocks";
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { SectionPage } from "@/components/SectionPage";
 import { crewVideos, featuredPlaylist } from "@/lib/crew";
 import { elite } from "@/lib/elite";
 
@@ -16,17 +17,19 @@ export default function EliteAbout() {
     { platform: "instagram" as const, href: elite.instagram, label: "Instagram" },
   ];
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <SectionPage
+      tab="elite"
+      section="about"
+      title="About "
+      accent={elite.short}
+      lede="The club, where to follow them, their videos and their Discord."
+    >
       <img src={elite.avatar} alt="" className="h-24 w-24 rounded-full border-2 border-racing bg-white object-cover" />
-      <p className="kicker mt-8">Friends of the team</p>
-      <h1 className="font-display mt-3 text-4xl leading-[0.95] font-black md:text-5xl">
-        About <span className="text-racing">Elite Automotive Club</span>
-      </h1>
       <p className="mt-6 max-w-2xl text-lg text-cream/80">
         {elite.bio} They film the Team Gondal crew on the road and run their own Assetto Corsa server, with traffic,
         freeroam maps and race setups that change often.
       </p>
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div id="socials" className="mt-8 flex scroll-mt-32 flex-wrap gap-3">
         {socials.map((s) => (
           <a
             key={s.platform}
@@ -63,6 +66,6 @@ export default function EliteAbout() {
           <CrewVideoGrid videos={crewVideos.filter((v) => v.by === elite.name)} />
         </div>
       </section>
-    </div>
+    </SectionPage>
   );
 }

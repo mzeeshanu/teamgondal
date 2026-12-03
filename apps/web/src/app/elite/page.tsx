@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CrewVideoGrid, PlaylistPlayer, Ticker } from "@/components/CommunityBlocks";
-import { EliteOnNow } from "@/components/EliteOnNow";
-import { Chapter } from "@/components/Headings";
+import { Ticker } from "@/components/CommunityBlocks";
+import { HubTiles, OtherTabStrip } from "@/components/Hub";
 import { HeroVideo } from "@/components/HeroVideo";
 import { JoinRaceButton } from "@/components/JoinRaceButton";
-import { LapBoard } from "@/components/LapBoard";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { heroClips } from "@/lib/clips";
-import { crewVideos, featuredPlaylist } from "@/lib/crew";
 import { elite } from "@/lib/elite";
 import { eliteLive, eliteRaces, eliteStats } from "@/lib/elitePanel";
 import { lapTime } from "@/lib/panelStats";
@@ -121,9 +118,9 @@ export default async function EliteHome() {
               ))}
             </dl>
             <div className="flex items-center justify-between px-4 py-3 text-[11px] tracking-wider uppercase">
-              <span className="truncate text-muted">{fastest ? fastest.track : "Assetto Corsa"}</span>
+              <span className="truncate text-muted">{live ? `${live.status.players} / ${live.status.maxPlayers} drivers` : "Assetto Corsa"}</span>
               <Link href="/elite/live" className="shrink-0 font-bold text-racing hover:underline">
-                Live →
+                Live timing →
               </Link>
             </div>
           </div>
@@ -132,32 +129,26 @@ export default async function EliteHome() {
 
       <Ticker items={ticker} />
 
-      <div className="h-12" />
+      <HubTiles
+        tab="elite"
+        records={stats?.records ?? null}
+        races={[
+          { label: "On now", value: live ? live.trackName : "Server is off" },
+          { label: "Session", value: live ? live.status.session : "—" },
+          { label: "Cars", value: live ? `${live.status.cars.length} to install` : "—" },
+          { label: "Saved setups", value: races ? String(races.length) : "—" },
+        ]}
+        live={live ? { players: live.status.players, maxPlayers: live.status.maxPlayers, track: live.trackName } : null}
+        drivers={stats?.drivers ?? null}
+        about={{
+          avatars: [{ src: elite.avatar, name: elite.name }],
+          blurb: "The club, its socials and videos, and their Discord.",
+          open: "The club and Discord",
+        }}
+        joinUrl={elite.server.joinUrl}
+      />
 
-      <Chapter num="01" label="Leaderboard" title="Best laps" action={{ href: "/elite/leaderboard", label: "Full leaderboard" }}>
-        {stats && stats.records.length > 0 ? (
-          <LapBoard records={stats.records.slice(0, 2)} limit={3} />
-        ) : (
-          <p className="rounded-xl border border-dashed border-line p-6 text-muted">No laps on the board yet.</p>
-        )}
-      </Chapter>
-
-      <Chapter num="02" label="Their server" title="On now" action={{ href: "/elite/races", label: "All race setups" }}>
-        <EliteOnNow live={live} />
-      </Chapter>
-
-      <Chapter num="03" label="Watch" title="Their videos" action={{ href: elite.youtube, label: "More on YouTube", external: true }}>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
-          <PlaylistPlayer id={featuredPlaylist.id} title={featuredPlaylist.title} />
-          <p className="text-muted">
-            <span className="font-semibold text-cream">{featuredPlaylist.title}</span>: the Team Gondal crew on the road together,
-            filmed by Elite Automotive Club.
-          </p>
-        </div>
-        <div className="mt-10">
-          <CrewVideoGrid videos={crewVideos.filter((v) => v.by === elite.name)} />
-        </div>
-      </Chapter>
+      <OtherTabStrip tab="elite" />
     </>
   );
 }

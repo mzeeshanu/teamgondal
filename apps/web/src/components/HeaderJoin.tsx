@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { sectionHref, tabOf } from "@/lib/sections";
 
 const iconProps = {
   viewBox: "0 0 24 24",
@@ -16,7 +17,8 @@ const iconProps = {
 
 const tools = [
   {
-    href: "/crew",
+    // Filled in per tab: the socials on that tab's About page.
+    href: "socials",
     label: "Crew & socials",
     short: "Socials",
     // Share nodes: where to follow the crew.
@@ -50,7 +52,8 @@ const tools = [
  */
 export function HeaderJoin() {
   const path = usePathname();
-  const onElite = path.startsWith("/elite");
+  const tab = tabOf(path);
+  const onElite = tab === "elite";
   return (
     <div className="flex items-center gap-1.5">
       {tools.map((t) => {
@@ -72,11 +75,12 @@ export function HeaderJoin() {
             </span>
           );
         }
-        const current = path === t.href || path.startsWith(`${t.href}/`);
+        const href = t.href === "socials" ? `${sectionHref(tab, "about")}#socials` : t.href;
+        const current = path === href || path.startsWith(`${href}/`);
         return (
           <Link
             key={t.href}
-            href={t.href}
+            href={href}
             title={t.label}
             aria-label={t.label}
             aria-current={current ? "page" : undefined}
@@ -87,7 +91,7 @@ export function HeaderJoin() {
             }`}
           >
             {t.icon}
-              <span className="hidden sm:inline">{t.short}</span>
+            <span className="hidden sm:inline">{t.short}</span>
           </Link>
         );
       })}

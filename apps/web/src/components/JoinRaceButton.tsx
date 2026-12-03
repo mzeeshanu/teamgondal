@@ -7,7 +7,8 @@ export function JoinRaceButton({
   live,
 }: {
   href: string;
-  live: { track: string; players: number; maxPlayers: number } | null;
+  /** What's on now; null when the server is off. Leave out where the page doesn't read the server. */
+  live?: { track: string; players: number; maxPlayers: number } | null;
 }) {
   return (
     <a
@@ -34,7 +35,7 @@ export function JoinRaceButton({
           )}
         </span>
         <span className="block truncate font-mono text-[11px] tracking-wider text-muted uppercase">
-          {live ? `${live.track} · ${live.players}/${live.maxPlayers}` : "Server is off"}
+          {live ? `${live.track} · ${live.players}/${live.maxPlayers}` : live === null ? "Server is off" : "Opens Content Manager"}
         </span>
       </span>
       <span className="text-muted transition group-hover:translate-x-0.5 group-hover:text-cream" aria-hidden="true">
