@@ -11,10 +11,9 @@ export const site = {
     creator: "https://techygondal.com",
   },
   nav: [
-    { href: "/live", label: "Live" },
+    { href: "/leaderboard", label: "Leaderboard" },
     { href: "/races", label: "Races" },
-    { href: "/race-control", label: "Race control" },
-    { href: "/events", label: "Events" },
+    { href: "/live", label: "Live" },
     { href: "/drivers", label: "Drivers" },
     { href: "/about", label: "About" },
   ],

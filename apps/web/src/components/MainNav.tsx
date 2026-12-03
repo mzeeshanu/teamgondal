@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { elite } from "@/lib/elite";
 import { site } from "@/lib/site";
 
-/** Site menu. On phones it sits on its own row and scrolls sideways. */
+/** Site menu: ours, or Elite's own on their pages. On phones it sits on its own row and scrolls sideways. */
 export function MainNav() {
   const path = usePathname();
+  const onElite = path.startsWith("/elite");
+  const items = onElite ? elite.nav : site.nav;
   return (
     <nav
-      aria-label="Main"
+      aria-label={onElite ? elite.name : "Main"}
       className="-mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-3 pb-2 text-sm font-semibold [scrollbar-width:none] lg:mx-0 lg:w-auto lg:overflow-visible lg:px-0 lg:pb-0"
     >
-      {site.nav.map((item) => {
+      {items.map((item) => {
         const current = path === item.href || path.startsWith(`${item.href}/`);
         return (
           <Link

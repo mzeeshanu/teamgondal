@@ -2,6 +2,7 @@
 // The panel has no write API, so this signs in as a Write account and uses the same
 // form posts as the panel's own buttons. Never import this from a client component.
 import { acServer } from "./acServer";
+import { parseStats, type PanelStats } from "./panelStats";
 
 const PANEL = acServer.panelUrl;
 const DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"] as const;
@@ -88,6 +89,11 @@ const decode = (s: string) =>
 /** Every custom race saved in the panel, read from its Custom Races page. */
 export async function listRaces(): Promise<PanelRace[]> {
   const [html, times] = await Promise.all([(await panel("/custom")).text(), scheduleTimes()]);
+  return parseCustomRaces(html, times);
+}
+
+/** Reads the races off a panel's Custom Races page. Also used for friends' servers on the same panel. */
+export function parseCustomRaces(html: string, times: Map<string, Date> = new Map()): PanelRace[] {
   const races = new Map<string, PanelRace>();
   const parts = html.split(/hx-post="\/custom\/([0-9a-f-]{36})\/delete"/);
   // split() with a capture group gives [segment, id, segment, id, ...]
@@ -127,6 +133,11 @@ export async function listRaces(): Promise<PanelRace[]> {
   return [...races.values()];
 }
 
+/** Best laps per track and driver totals from our panel's Statistics page. */
+export async function panelStats(): Promise<PanelStats> {
+  return parseStats(await (await panel("/stats")).text());
+}
+
 /** Car folders and names of one race, for the downloads list. */
 export async function raceDetail(id: string): Promise<RaceDetail | null> {
   const data = await raceData(id).catch(() => null);
@@ -142,7 +153,7 @@ export async function raceDetail(id: string): Promise<RaceDetail | null> {
 
 type PanelCar = { Folder: string; Name: string; Brand?: string; Skins?: string[] };
 type PanelTrack = { Folder: string; Name: string; Layouts: { Folder: string; Name: string; Pitboxes: number }[] };
-type RaceData = {
+export type RaceData = {
   track: string;
   layout: string;
   cars: string[];
@@ -156,6 +167,11 @@ type RaceData = {
 
 async function raceData(from?: string): Promise<RaceData> {
   const html = await (await panel(from ? `/custom/new?from=${encodeURIComponent(from)}` : "/custom/new")).text();
+  return parseRaceData(html);
+}
+
+/** The JSON the panel's race form is built from: the race's cars and track, and everything installed. */
+export function parseRaceData(html: string): RaceData {
   const m = html.match(/<script type="application\/json" id="race-data">([\s\S]*?)<\/script>/);
   if (!m) throw new Error("Could not read the race form from the server panel.");
   return JSON.parse(m[1]) as RaceData;

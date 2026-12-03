@@ -1,3 +1,4 @@
+import { elite } from "./elite";
 import { site } from "./site";
 
 /**
@@ -55,7 +56,7 @@ export const crew: CrewMember[] = [
     links: [
       { platform: "youtube", href: "https://www.youtube.com/@PsykoPak", label: "YouTube" },
       { platform: "instagram", href: "https://www.instagram.com/elite.auto.club", label: "Instagram" },
-      { platform: "discord", href: "https://discord.gg/s3TEeVZyv", label: "Discord" },
+      { platform: "discord", href: elite.discordInvite, label: "Discord" },
     ],
   },
   {
@@ -90,8 +91,7 @@ export const servers = [
     primary: true,
   },
   {
-    // Temporary invite; swap for a permanent one from the Elite server when it expires.
-    invite: process.env.NEXT_PUBLIC_ELITE_DISCORD_INVITE || "https://discord.gg/s3TEeVZyv",
+    invite: elite.discordInvite,
     fallbackName: "Elite Automotive Club",
     blurb: "Car culture, meets and cruises from our friends at Elite Automotive Club.",
     primary: false,

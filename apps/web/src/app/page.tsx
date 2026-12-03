@@ -1,13 +1,13 @@
-import Link from "next/link";
 import { EventCard } from "@/components/EventCard";
 import { RaceServer } from "@/components/RaceServer";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { HeroVideo } from "@/components/HeroVideo";
+import { JoinRaceButton } from "@/components/JoinRaceButton";
 import { LiveTower } from "@/components/LiveTower";
 import { Chapter } from "@/components/Headings";
 import { CrewRow, CrewVideoGrid, PlaylistPlayer, ServerCard, Ticker } from "@/components/CommunityBlocks";
 import { scheduleZone, weekAhead } from "@/lib/acPanel";
-import { getAcServerStatus } from "@/lib/acServer";
+import { acServer, getAcServerStatus } from "@/lib/acServer";
 import { api } from "@/lib/api";
 import { heroClips } from "@/lib/clips";
 import { crew, crewVideos, featuredPlaylist, games, servers, tickerItems } from "@/lib/crew";
@@ -77,12 +77,14 @@ export default async function Home() {
               >
                 <PlatformIcon name="discord" /> Join the Discord
               </a>
-              <Link
-                href="#crew"
-                className="rounded-md border border-line bg-ink/40 px-6 py-3 font-bold backdrop-blur hover:border-cream"
-              >
-                Meet the crew
-              </Link>
+              <JoinRaceButton
+                href={acServer.joinUrl}
+                live={
+                  raceServer
+                    ? { track: raceServer.track, players: raceServer.players, maxPlayers: raceServer.maxPlayers }
+                    : null
+                }
+              />
             </div>
             <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
               {[
@@ -135,7 +137,7 @@ export default async function Home() {
         )}
       </Chapter>
 
-      <Chapter id="crew" num="02" label="The drivers" title="Meet the crew" action={{ href: "/drivers", label: "Full roster" }}>
+      <Chapter id="crew" num="02" label="The drivers" title="Meet the crew" action={{ href: "/crew", label: "Crew & socials" }}>
         <ul className="border-t border-line">
           {crew.map((m) => (
             <CrewRow key={m.name} member={m} />
