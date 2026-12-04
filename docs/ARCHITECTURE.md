@@ -44,7 +44,7 @@ So: changing a theme never touches data, and changing content never touches mark
 
 * `src/data/bff.ts` is the only data source. Server components call `bff.shell()` and `bff.page(key, tab)`.
 * ESLint blocks `@/lib/*`, `@tg/api-client` and `process.env` outside `src/data/bff.ts` and `src/site.ts`.
-* Pages are static with ISR (`revalidate` per page). At build time the BFF isn't reachable, so pages render a placeholder and refresh on first request. At runtime a failed read throws, so Next keeps serving the last good page.
+* Pages render on request, never at build time: Railway's private network isn't up during builds, so the BFF can't be reached then. `src/data/bff.ts` calls `connection()` before each read to make that so. Each BFF read is cached for its own number of seconds (stale-while-revalidate), so most requests never reach the BFF. If a refresh fails the last good data is served; with nothing cached, the error screen shows.
 * The browser polls `/api/live` and `/api/live/map`; those route handlers forward to the BFF. Nothing else of the BFF is reachable from the browser.
 * Race control's server actions post to the BFF and redirect back with `?ok=` or `?error=`.
 * Shared section bodies live in `src/sections/*`, so both tabs render the same templates.

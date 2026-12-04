@@ -11,7 +11,7 @@ The top menu sat far from the content. Two concepts tested well: a **timing towe
 
 * Build both as themes over the same `ShellModel` from the BFF. Page bodies are shared; only the frame differs.
 * Default is **Auto**: tower from 1024 px up, dock below.
-* Both frames are rendered on every page. An inline script sets `html[data-theme]` from localStorage before paint; CSS shows one frame. No cookies are read on the server, so pages keep ISR and nothing flashes.
+* Both frames are rendered on every page. An inline script sets `html[data-theme]` from localStorage before paint; CSS shows one frame. No cookies are read on the server, so every visitor gets the same cached markup and nothing flashes.
 * Choosing: a first-visit card, a theme dialog in both frames (live preview, Save/Cancel), and `/settings`.
 * Saved in localStorage plus a `tg-theme` cookie; saved on the profile once accounts exist.
 

@@ -2,15 +2,16 @@
 // Pages get view models (types from @tg/contracts) and render them; they never call the API,
 // the server panels or Discord themselves.
 import type { ActionResult, PageKey, PageModel, RaceControlPage, ShellModel, Tab } from "@tg/contracts";
+import { connection } from "next/server";
 
 const base = (process.env.BFF_URL ?? "http://localhost:4100").replace(/\/$/, "");
 
-// The BFF isn't reachable while the site is built, so pages render a placeholder then and refresh
-// on their first request. At runtime a failed read throws instead: Next keeps serving the last good
-// page, and a page with nothing cached shows the error screen.
-const building = process.env.NEXT_PHASE === "phase-production-build";
-
-async function get<T>(path: string, revalidate: number | false): Promise<T | null> {
+// Railway's private network isn't up while the site builds, so nothing that reads the BFF is rendered
+// at build time: connection() makes those pages render on request. Each read is still cached for
+// `revalidate` seconds (stale-while-revalidate), so most requests never reach the BFF, and if a refresh
+// fails the last good data keeps being served. With nothing cached, a failed read shows the error screen.
+async function get<T>(path: string, revalidate: number | false): Promise<T> {
+  await connection();
   try {
     const res = await fetch(`${base}${path}`, {
       ...(revalidate === false ? { cache: "no-store" as const } : { next: { revalidate } }),
@@ -19,7 +20,6 @@ async function get<T>(path: string, revalidate: number | false): Promise<T | nul
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     return (await res.json()) as T;
   } catch (err) {
-    if (building) return null;
     throw new Error(`Could not read ${path} from the BFF: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
