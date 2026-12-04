@@ -35,6 +35,8 @@ public class ContentTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await SeedAsync();
         var bundle = await factory.CreateClient().GetFromJsonAsync<ContentBundle>("/api/content");
         Assert.Equal(2, bundle!.Brands.Count);
+        Assert.Equal(bundle.HeroClips.Count, bundle.HeroClips.Select(c => c.Name).Distinct().Count()); // top-ups ran once
+        Assert.True(bundle.HeroClips.Count > 5);
     }
 
     [Fact]

@@ -6,6 +6,8 @@ namespace TeamGondal.Api.Modules.Content;
 /// <summary>
 /// The content the site launched with (it used to live in the web app's code). Written once, into an
 /// empty database; after that the database is the source and admins change it through the API.
+/// Later additions are top-ups: each runs once (a ContentSetting remembers it), so an admin's edits after
+/// that stay.
 /// </summary>
 public static class ContentSeed
 {
@@ -16,10 +18,72 @@ public static class ContentSeed
 
     public static async Task ApplyAsync(AppDbContext db, CancellationToken ct = default)
     {
-        if (await db.Brands.AnyAsync(ct))
+        if (!await db.Brands.AnyAsync(ct))
+        {
+            await SeedAsync(db, ct);
+        }
+        await TopUpAsync(db, "seed.clips.2", AddMoreClips, ct);
+    }
+
+    private static async Task TopUpAsync(AppDbContext db, string key, Func<AppDbContext, CancellationToken, Task> add, CancellationToken ct)
+    {
+        if (await db.ContentSettings.AnyAsync(s => s.Key == key, ct))
         {
             return;
         }
+        await add(db, ct);
+        db.ContentSettings.Add(new ContentSetting { Key = key, Value = DateTime.UtcNow.ToString("O") });
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>More clips behind the game menu and the home hero, so a visit rarely sees one twice.</summary>
+    private static async Task AddMoreClips(AppDbContext db, CancellationToken ct)
+    {
+        const string t = "techyGondal", e = "Elite Automotive Club";
+        (string name, string credit, string title, string video)[] clips =
+        [
+            ("la-canyons", t, "A minute away from reality, LA Canyons", "kwgb3P7k8ao"),
+            ("f2004-ring", t, "Ferrari F2004 on the Nordschleife", "JwtoZwoh0N0"),
+            ("mclaren-ring", t, "1000HP McLaren in the Green Hell", "gXIvxLuAU6k"),
+            ("m5-night", t, "BMW E39 M5 at night", "Okdjg-82sFo"),
+            ("xbow-canyons", t, "LA Canyons cruise with friends", "l-OB01b7Rw4"),
+            ("srp-mitsubishi", t, "Cruising SRP, two Mitsubishis", "Yryrk8_ymQM"),
+            ("fdr-chase", t, "Civic vs Camaro, cop chase on FDR", "Ifyu2apjBfw"),
+            ("brabus-srp", t, "BRABUS 900 vs Lexus LC500 on SRP", "3H4sBnnDb8g"),
+            ("porsche-lambo", t, "Porsche or Lambo? SRP traffic", "dNjLI0Wfy6M"),
+            ("union-island", t, "Union Island traffic run", "oaI1YQtym0c"),
+            ("mountain-road", t, "The crew on a mountain road", "e-rWNEzdRwY"),
+            ("santa-monica", t, "Sunset run in Santa Monica", "voai4K5TO_E"),
+            ("shutoku-rain", t, "Rainy Shutoku, hypercars in traffic", "8tTgItG8cyA"),
+            ("shutoku", t, "Ferrari vs Lamborghini on Shutoku", "iB0Jlwshm1E"),
+            ("rally-delta", t, "Lancia Delta on Afon Biga", "tLGHz3WIzK0"),
+            ("drone", t, "Drone mode", "BEoIZH8tmzg"),
+            ("gt3-rain", t, "Rain on the Nordschleife, GT3 RS", "sMXBKZJvU9s"),
+            ("dodge-shutoko", t, "Hellcat, RX-7 and Viper on Shutoko", "F66Y2RI7vQI"),
+            ("huracans", t, "Double Huracans on the Nordschleife", "VnUk3cWBzLk"),
+            ("supra", e, "Toyota Supra, California", "fhgia7TOmvc"),
+            ("impreza", e, "Impreza WRX STi, until the sun comes up", "dZDxoPdjuuo"),
+            ("too-much", e, "It's Too Much", "eenJEnMwFjM"),
+            ("december", e, "My December", "_XOLJ1ejRT0"),
+            ("victor", e, "Aston Martin Victor, morning run", "kChRoMXSoPw"),
+            ("s15", e, "Nissan Silvia S15", "ruUxjuFjZsk"),
+            ("restomod", e, "Porsche 911 restomod, California", "rfQ8e5OWhcU"),
+            ("snow", e, "Lexus IS-F and RC-F in the snow", "t_clXfn3cSc"),
+            ("integra", e, "Integra Type-R, getaway from Stockholm", "T6hbrsHB6i0"),
+            ("r32-ny", e, "Skyline R32, New York FDR", "93K_w3YRNBY"),
+            ("lfa", e, "Lexus LFA", "Mhr7jiPRqOI"),
+            ("m2-sunrise", e, "BMW M2, ten seconds to sunrise", "ANsMp5EkImQ"),
+        ];
+        var have = await db.HeroClips.Select(c => c.Name).ToListAsync(ct);
+        var order = have.Count == 0 ? 0 : await db.HeroClips.MaxAsync(c => c.SortOrder, ct) + 1;
+        foreach (var c in clips.Where(c => !have.Contains(c.name)))
+        {
+            db.HeroClips.Add(new HeroClip { Name = c.name, Credit = c.credit, Title = c.title, YouTubeId = c.video, SortOrder = order++ });
+        }
+    }
+
+    private static async Task SeedAsync(AppDbContext db, CancellationToken ct)
+    {
 
         db.Brands.AddRange(
             new Brand

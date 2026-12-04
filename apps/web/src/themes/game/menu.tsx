@@ -59,7 +59,7 @@ export function MenuItem({
     if (big) announceFocus(item.key);
   };
   const label = big ? (
-    <span className={`font-display leading-none font-black ${item.extra ? "text-[clamp(1.25rem,3vw,2.5rem)]" : "text-[clamp(1.6rem,7vw,4.75rem)]"}`}>
+    <span className={`font-display leading-none font-black ${item.extra ? "text-[clamp(1.25rem,3vw,2.5rem)]" : "text-[clamp(1.4rem,9.5cqi,4.75rem)]"}`}>
       {item.label}
     </span>
   ) : (

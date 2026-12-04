@@ -27,8 +27,8 @@ export function GameHome({ page, nav }: { page: HubPage; nav: TabNav }) {
 
   let n = 0;
   return (
-    <div className="game-home only-game relative min-h-[100dvh] px-6 pt-28 pb-20 lg:px-24 lg:pt-[20vh]">
-      <nav aria-label={`${nav.brand.name} menu`} className="relative z-10 flex flex-col items-start">
+    <div className="game-home only-game relative min-h-[100dvh] px-6 pt-28 pb-20 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,min(32rem,28vw))] lg:items-end lg:gap-10 lg:px-16 lg:pt-[18vh] xl:px-24">
+      <nav aria-label={`${nav.brand.name} menu`} className="@container relative z-10 flex flex-col items-start">
         <p className="mb-6 font-mono text-xs tracking-[0.2em] text-muted uppercase">{page.brand.tagline}</p>
         {items.map((item, i) => (
           <MenuItem
@@ -43,7 +43,7 @@ export function GameHome({ page, nav }: { page: HubPage; nav: TabNav }) {
         ))}
       </nav>
 
-      <div className="relative mt-12 lg:absolute lg:right-24 lg:bottom-28 lg:mt-0 lg:w-[32rem]">
+      <div className="relative mt-12 max-w-[32rem] lg:mt-0 lg:mb-8">
         {items.map((item) => (
           <Card key={item.key} item={item} page={page} on={item.key === selected} />
         ))}
@@ -59,10 +59,10 @@ function Card({ item, page, on }: { item: GameItem; page: HubPage; on: boolean }
       aria-hidden={!on}
       data-on={on}
       inert={!on}
-      className={`game-card rounded-2xl border border-cream/15 bg-[rgba(15,16,19,.7)] p-7 backdrop-blur-xl ${on ? "relative" : "absolute inset-x-0 bottom-0"}`}
+      className={`game-card @container rounded-2xl border border-cream/15 bg-[rgba(15,16,19,.7)] p-7 backdrop-blur-xl ${on ? "relative" : "absolute inset-x-0 bottom-0"}`}
     >
       <p className={`font-mono text-xs tracking-[0.16em] uppercase ${body.green ? "text-green-400" : "text-racing"}`}>{body.kicker}</p>
-      <h2 className="font-display mt-2.5 text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none font-black">{body.title}</h2>
+      <h2 className="font-display mt-2.5 text-[clamp(1.25rem,9cqi,2.5rem)] leading-none font-black">{body.title}</h2>
       <p className="mt-3 leading-relaxed text-cream/75">{body.text}</p>
       {body.extra}
       <div className="mt-6 flex flex-wrap gap-2.5">
