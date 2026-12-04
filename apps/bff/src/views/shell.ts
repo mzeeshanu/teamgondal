@@ -6,7 +6,7 @@ import { content as readContent } from "../sources/api";
 import { eliteLive, eliteRaces, eliteStats } from "../sources/elitePanel";
 import { publicRaces, publicStats } from "../sources/gondalRaces";
 import { lapTime, type PanelStats } from "../sources/panelStats";
-import { brand, crew, site, tabLink } from "./brands";
+import { brand, crew, site, tabClips, tabLink } from "./brands";
 import { eliteSummary } from "./pages";
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -47,6 +47,7 @@ export async function shell(siteUrl: string): Promise<ShellModel> {
     live: gStatus,
     // Ours to run; the page itself says when the panel login is missing.
     raceControl: { href: "/race-control", enabled: true },
+    clips: tabClips(content, "gondal"),
   };
 
   const eLive = eliteSummary(eStatus);
@@ -61,6 +62,7 @@ export async function shell(siteUrl: string): Promise<ShellModel> {
     }),
     live: eLive,
     raceControl: { href: "/race-control", enabled: false },
+    clips: tabClips(content, "elite"),
   };
 
   return { site: site(content, siteUrl), tabs: { gondal, elite } };

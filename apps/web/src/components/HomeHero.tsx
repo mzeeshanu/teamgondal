@@ -18,13 +18,13 @@ export function HomeHero({ page }: { page: HubPage }) {
   const join = live ? { track: live.track, players: live.players, maxPlayers: live.maxPlayers } : null;
   return (
     <section
-      className="relative flex min-h-[600px] items-end overflow-hidden bg-ink bg-cover bg-center md:min-h-[680px]"
+      className="@container relative flex min-h-[600px] items-end overflow-hidden bg-ink bg-cover bg-center md:min-h-[680px]"
       style={poster ? { backgroundImage: `url(/clips/${poster}.jpg)` } : undefined}
     >
       {clips.length > 0 && <HeroVideo clips={clips} />}
       <div className={shade} aria-hidden="true" />
-      <div className="relative grid w-full items-end gap-10 px-4 pt-28 pb-12 md:px-8 lg:grid-cols-[minmax(0,1fr)_24rem] xl:px-12">
-        <div className="min-w-0">
+      <div className="relative grid w-full items-end gap-10 px-4 pt-28 pb-12 md:px-8 xl:px-12 @4xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="@container min-w-0">
           {tab === "elite" ? (
             <div className="flex items-center gap-4">
               <img src={brand.avatar} alt="" className="h-14 w-14 rounded-full border-2 border-racing bg-white object-cover" />
@@ -33,9 +33,11 @@ export function HomeHero({ page }: { page: HubPage }) {
           ) : (
             <p className="kicker">{brand.tagline}</p>
           )}
+          {/* Sized by its column, not the screen (the tower rail and the panel beside it change that width), so the
+              longest word ("Gondal", "Automotive") never breaks. The panel moves below once the hero is too narrow. */}
           <h1
             className={`font-display mt-4 leading-[0.86] font-black ${
-              tab === "elite" ? "text-[min(3rem,calc((100vw_-_2rem)/9.4))] sm:text-6xl md:text-7xl" : "text-6xl sm:text-7xl md:text-8xl"
+              tab === "elite" ? "text-[min(4.5rem,10cqi)]" : "text-[min(6rem,16cqi)]"
             }`}
           >
             {first}

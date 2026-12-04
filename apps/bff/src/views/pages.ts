@@ -13,7 +13,7 @@ import { inviteServer } from "../sources/discord";
 import { eliteLive, eliteRaces, eliteStats, eliteStatus, humanizeFolder, type EliteLive } from "../sources/elitePanel";
 import { publicRaces, publicStats } from "../sources/gondalRaces";
 import { lapTime } from "../sources/panelStats";
-import { brand, brandAbout, clips, crew, mods, playlist, settingList, tabLink, videos } from "./brands";
+import { brand, brandAbout, crew, mods, playlist, settingList, tabClips, tabLink, videos } from "./brands";
 
 export function eliteSummary(live: EliteLive | null): LiveSummary | null {
   if (!live) return null;
@@ -31,7 +31,6 @@ const start = (s: { race: { id: string; name: string }; at: Date }): Start => ({
 async function hub(tab: Tab): Promise<HubPage> {
   const content = await readContent();
   const b = brand(content, tab);
-  const allClips = clips(content);
   const other = brand(content, tab === "gondal" ? "elite" : "gondal");
   const otherLink = { tab: other.key, name: other.name, avatar: other.avatar, ...tabLink(other) };
 
@@ -49,7 +48,7 @@ async function hub(tab: Tab): Promise<HubPage> {
     return {
       tab,
       brand: b,
-      clips: allClips,
+      clips: tabClips(content, tab),
       stats: [
         { value: String(members.length), label: "drivers" },
         { value: String(content.servers.length), label: "Discord servers" },
@@ -81,7 +80,7 @@ async function hub(tab: Tab): Promise<HubPage> {
   return {
     tab,
     brand: b,
-    clips: allClips.filter((c) => c.credit === b.name),
+    clips: tabClips(content, tab),
     stats: [
       { value: stats ? String(stats.drivers.length) : "—", label: "drivers" },
       { value: races ? String(races.length) : "—", label: "race setups" },

@@ -1,7 +1,7 @@
 // Everything the site frame needs on every page: who we are and both tabs' menus.
 // Both themes render this same model; only how it looks differs.
 import { z } from "zod";
-import { Brand, SiteInfo } from "./content";
+import { Brand, HeroClip, SiteInfo } from "./content";
 import { LiveSummary } from "./racing";
 
 export const NavSection = z.object({
@@ -21,6 +21,8 @@ export const TabNav = z.object({
   sections: z.array(NavSection),
   live: LiveSummary.nullable(),
   raceControl: z.object({ href: z.string(), enabled: z.boolean() }),
+  /** The clips behind this tab: the game menu's world and the home hero. */
+  clips: z.array(HeroClip),
 });
 export type TabNav = z.infer<typeof TabNav>;
 

@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { ShellModel, Tab } from "@tg/contracts";
 import { samePageOn, sectionHref, tabHome } from "@tg/contracts/routes";
+import { ClipReel } from "@/components/ClipReel";
 import { arrange, usePrefs } from "../prefs";
 import { LiveDot, TabMark, TabSwitch, useNav } from "../shared";
-import { openThemeDialog } from "../theme";
+import { ThemeButton, ThemeIcon } from "../ThemeButton";
 import { MenuItem, menuItems } from "./menu";
 import { shots, useAnnouncedFocus, useSystemCalm, type FocusKey } from "./world";
 
@@ -61,9 +62,9 @@ export function GameShell({ shell }: { shell: ShellModel }) {
           <Link href={`${sectionHref(tab, "about")}#socials`} className={tool.replace("inline-flex", "hidden sm:inline-flex")}>
             Socials
           </Link>
-          <button type="button" onClick={openThemeDialog} aria-label="Choose a theme" className={tool}>
-            Theme
-          </button>
+          <ThemeButton className={`${tool} gap-2`} label="Theme">
+            <ThemeIcon className="h-4 w-4" />
+          </ThemeButton>
         </div>
       </header>
 
@@ -105,7 +106,7 @@ function Hint({ keys, children }: { keys: string[]; children: React.ReactNode })
   );
 }
 
-/** The track photo, streaks and the focused item's name in outline. Fixed behind everything. */
+/** The tab's clips (a still photo when motion is calmed), streaks and the focused item's name in outline. Fixed behind everything. */
 function World({
   shell,
   tab,
@@ -130,14 +131,17 @@ function World({
     <div aria-hidden="true" className="fixed inset-0 z-0 overflow-hidden bg-ink">
       <div className="world-drift">
         {(["gondal", "elite"] as const).map((t) => {
-          const poster = shell.tabs[t].brand.poster;
-          return poster ? (
-            <div
-              key={t}
-              className="world-bg"
-              style={{ backgroundImage: `url(/clips/${poster}.jpg)`, transform, filter, opacity: t === tab ? 1 : 0 }}
-            />
-          ) : null;
+          const { brand } = shell.tabs[t];
+          // Older BFFs (mid-deploy) send no clips: show the poster.
+          const clips = shell.tabs[t].clips ?? [];
+          const style = { transform, filter, opacity: t === tab ? 1 : 0 };
+          if (clips.length > 0)
+            return (
+              <div key={t} className="world-bg" style={style}>
+                <ClipReel clips={clips} active={t === tab} still={calm} />
+              </div>
+            );
+          return brand.poster ? <div key={t} className="world-bg" style={{ ...style, backgroundImage: `url(/clips/${brand.poster}.jpg)` }} /> : null;
         })}
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,13,15,.95)_0%,rgba(12,13,15,.7)_34%,rgba(12,13,15,.18)_68%,rgba(12,13,15,.55)_100%),linear-gradient(0deg,rgba(12,13,15,.92)_0%,transparent_34%),linear-gradient(180deg,rgba(12,13,15,.8)_0%,transparent_18%)]" />

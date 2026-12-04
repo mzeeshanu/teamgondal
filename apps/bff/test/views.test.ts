@@ -61,6 +61,8 @@ describe("view models", () => {
     expect(vm.tabs.elite.sections[0].href).toBe("/elite/live");
     expect(vm.tabs.gondal.sections.find((s) => s.key === "leaderboard")?.figure).toBe("2:16.318");
     expect(vm.tabs.elite.raceControl.enabled).toBe(false);
+    expect(vm.tabs.gondal.clips.map((c) => c.name)).toEqual(["neon", "chase"]);
+    expect(vm.tabs.elite.clips.map((c) => c.name)).toEqual(["neon"]); // only their own
     expect(vm.site.socials.map((s) => s.platform)).toEqual(["youtube"]); // unknown platforms dropped
   });
 

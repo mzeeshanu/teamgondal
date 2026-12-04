@@ -59,7 +59,7 @@ So: changing a theme never touches data, and changing content never touches mark
 * **Steering dock** (`src/themes/dock`): a slim top bar, plus a bottom dock with shift lights that fill with drivers, an LCD for Drive and four section buttons. Full width on phones.
 * **Auto** (default): game menu from 1024 px up, dock below.
 
-Every frame is in every page. `ThemeScript` sets `html[data-theme]` (the choice) and `html[data-frame]` (the frame shown; Auto follows the window) before paint, and CSS shows one frame. It also applies the visitor's accent colour and motion setting (`src/themes/prefs.ts`: menu order, hidden sections, accent, motion, start tab; saved in localStorage as `tg-prefs`). The server never needs the choice, so pages stay static and nothing flashes. The choice is saved in localStorage and a `tg-theme` cookie, and moves to the profile once accounts exist. It can be changed from the first-visit card, the theme button in every frame, or `/settings`.
+Every frame is in every page. `ThemeScript` sets `html[data-theme]` (the choice) and `html[data-frame]` (the frame shown; Auto follows the window) before paint, and CSS shows one frame. It also applies the visitor's accent colour and motion setting (`src/themes/prefs.ts`: menu order, hidden sections, accent, motion, start tab; saved in localStorage as `tg-prefs`). The server never needs the choice, so pages stay static and nothing flashes. The choice is saved in localStorage and a `tg-theme` cookie, and moves to the profile once accounts exist. It can be changed from the theme button in every frame (it hops on a first visit until the picker has been opened once) or `/settings`.
 
 ## BFF
 

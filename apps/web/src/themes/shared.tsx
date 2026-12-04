@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import type { SectionKey, ShellModel, Tab, TabNav } from "@tg/contracts";
 import { samePageOn, sectionHref, sectionOf, tabHome, tabOf, tabs } from "@tg/contracts/routes";
 import { ApexG } from "@/components/ApexG";
-import { openThemeDialog } from "./theme";
+import { ThemeButton, ThemeIcon } from "./ThemeButton";
 
 export function useNav(shell: ShellModel) {
   const path = usePathname();
@@ -155,13 +155,9 @@ export function Tools({ nav, path, labels = true }: { nav: TabNav; path: string;
           {labels && <span className="hidden whitespace-nowrap line-through decoration-racing decoration-2 lg:inline">Race control</span>}
         </span>
       )}
-      <button type="button" onClick={openThemeDialog} title="Theme" aria-label="Choose a theme" className={toolOn}>
-        <svg {...iconProps} className="h-5 w-5">
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="12" cy="12" r="2.5" />
-          <path d="M12 3v6.5M4.2 16.5l5.6-3.2M19.8 16.5l-5.6-3.2" />
-        </svg>
-      </button>
+      <ThemeButton className={toolOn}>
+        <ThemeIcon />
+      </ThemeButton>
     </div>
   );
 }

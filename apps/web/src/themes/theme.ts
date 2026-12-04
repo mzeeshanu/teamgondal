@@ -48,7 +48,13 @@ export function saveTheme(id: ThemeId) {
   document.cookie = `${STORAGE_KEY}=${id}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export const openThemeDialog = () => window.dispatchEvent(new Event(OPEN_DIALOG));
+/** Opens the picker. Once it has been opened, the theme button stops asking for attention. */
+export const openThemeDialog = () => {
+  try {
+    localStorage.setItem(INTRO_KEY, "done");
+  } catch {}
+  window.dispatchEvent(new Event(OPEN_DIALOG));
+};
 
 export const themeOptions: { id: ThemeId; name: string; detail: string }[] = [
   { id: "auto", name: "Auto", detail: "Game menu on big screens, steering dock on phones and tablets." },

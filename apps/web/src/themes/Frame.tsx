@@ -7,7 +7,6 @@ import { DockShell } from "./dock/DockShell";
 import { GameShell } from "./game/GameShell";
 import { Stage, StartOn } from "./Stage";
 import { ThemeDialog } from "./ThemeDialog";
-import { ThemeIntro } from "./ThemeIntro";
 import { TowerShell } from "./tower/TowerShell";
 
 /**
@@ -40,7 +39,6 @@ export function Frame({ shell, children }: { shell: ShellModel | null; children:
         <SiteFooter shell={shell} />
       </div>
       <ThemeDialog />
-      <ThemeIntro />
       <StartOn />
     </>
   );

@@ -17,8 +17,8 @@ export const accents = [
 ] as const;
 
 export const motions = [
-  { id: "full", name: "Full", detail: "The track moves and pages slide in." },
-  { id: "calm", name: "Calm", detail: "The track holds still; pages still fade in." },
+  { id: "full", name: "Full", detail: "Clips play behind with transitions, the track moves and pages slide in." },
+  { id: "calm", name: "Calm", detail: "A still photo instead of clips; pages still fade in." },
   { id: "off", name: "Off", detail: "Nothing moves." },
 ] as const;
 export type Motion = (typeof motions)[number]["id"];

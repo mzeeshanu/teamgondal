@@ -106,9 +106,6 @@ html[data-frame="dock"] {
   padding-left: var(--rail-space, 0px);
   padding-bottom: var(--dock-space, 0px);
 }
-.theme-intro {
-  bottom: calc(var(--dock-space, 0px) + 1rem);
-}
 
 /* ---- Motion ----
    Settings › Motion. Calm stops the world moving; Off stops everything. With no choice made, the
@@ -234,15 +231,17 @@ html[data-frame="game"] .frame-main > footer {
   opacity: 1;
   transform: none;
 }
-html[data-motion="calm"] .world-drift,
-html[data-motion="calm"] .world-streak {
+html[data-motion="calm"] .world-drift {
   animation: none;
+}
+html[data-motion="calm"] .world-streak {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion]) .world-drift,
-  html:not([data-motion]) .world-streak {
+  html:not([data-motion]) .world-drift {
     animation: none;
+  }
+  html:not([data-motion]) .world-streak {
     display: none;
   }
 }
@@ -301,6 +300,18 @@ html[data-motion="calm"] .world-streak {
   font-weight: 700;
   color: var(--color-cream);
 }
-html[data-frame="game"] .theme-intro {
-  bottom: 4rem;
+/* First visit: the theme button hops now and then until the picker has been opened once. */
+.theme-hint {
+  animation: theme-hop 3.2s ease-in-out 1.5s infinite;
+}
+@keyframes theme-hop {
+  0%, 40%, 100% { transform: translateY(0) scale(1); }
+  6% { transform: translateY(0) scale(1.08, 0.92); }
+  13% { transform: translateY(-9px) scale(0.96, 1.06); }
+  20% { transform: translateY(0) scale(1.06, 0.94); }
+  26% { transform: translateY(-4px); }
+  32% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-hint { animation: none; }
 }

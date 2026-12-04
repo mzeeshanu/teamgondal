@@ -64,6 +64,14 @@ export const videos = (content: ContentBundle): Video[] =>
 export const clips = (content: ContentBundle): HeroClip[] =>
   content.heroClips.map((c) => ({ name: c.name, credit: c.credit, title: c.title, video: c.youTubeId }));
 
+/** Ours shows every clip; a friend's tab shows only their own. */
+export const tabClips = (content: ContentBundle, tab: Tab): HeroClip[] => {
+  const all = clips(content);
+  if (tab === "gondal") return all;
+  const name = brand(content, tab).name;
+  return all.filter((c) => c.credit === name);
+};
+
 export const mods = (content: ContentBundle): ModLinks =>
   Object.fromEntries(content.mods.map((m) => [m.folder, { by: m.by ?? null, url: m.url ?? null }]));
 
