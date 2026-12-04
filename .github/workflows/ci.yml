@@ -39,3 +39,9 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       - run: dotnet test --no-build -c Release --verbosity normal
+      - name: Migrations match the model (both databases)
+        working-directory: apps/api/src/TeamGondal.Api
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --context SqliteDbContext --no-build --configuration Release
+          dotnet ef migrations has-pending-model-changes --context PostgresDbContext --no-build --configuration Release

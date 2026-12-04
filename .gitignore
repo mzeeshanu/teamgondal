@@ -21,3 +21,9 @@ out/
 # Builds
 dist/
 *.tsbuildinfo
+
+# Local SQLite database
+App_Data/
+*.db
+*.db-wal
+*.db-shm

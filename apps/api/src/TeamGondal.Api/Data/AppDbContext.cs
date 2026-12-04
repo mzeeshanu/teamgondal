@@ -7,8 +7,10 @@ namespace TeamGondal.Api.Data;
 /// <summary>
 /// One database, one context. Each module keeps its own entities and their configuration
 /// (IEntityTypeConfiguration classes in its folder), picked up from this assembly.
+/// Code asks for AppDbContext; which database sits behind it (SQLite or Postgres) is chosen at
+/// startup by <see cref="DatabaseProvider"/>. Each provider has a small subclass that owns its migrations.
 /// </summary>
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public abstract class AppDbContext(DbContextOptions options) : DbContext(options)
 {
     // Racing
     public DbSet<Driver> Drivers => Set<Driver>();

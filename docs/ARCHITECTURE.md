@@ -6,9 +6,10 @@
                ┌───────▼────────┐  private network   ┌──────────────┐  private network  ┌───────────────┐
   Browser ────►│ web  (Next.js) ├───────────────────►│ bff  (Hono)  ├──────────────────►│ api  (.NET 10)│
                └────────────────┘      BFF_URL       └──────┬───────┘      API_URL      └──────┬────────┘
-                presentation only                           │ also reads                       │ DATABASE_URL
+                presentation only                           │ also reads                       │ DATABASE_PROVIDER
                                                             ▼                           ┌──────▼───────┐
-                                         AC panels · Elite's panel · Discord · live feed│  PostgreSQL  │
+                                         AC panels · Elite's panel · Discord · live feed│ SQLite file  │
+                                                                                        │ (or Postgres)│
                                                                                         └──────────────┘
 ```
 
@@ -89,21 +90,28 @@ Later modules: `Identity`, `Community`, `Commerce` ([ADR 0004](adr/0004-identity
 
 ### Data
 
-EF Core with Npgsql and migrations (`src/TeamGondal.Api/Migrations`). On startup `DatabaseStartup` applies migrations, then seeds an empty content store with the site's original content. A database made by the old `EnsureCreated` gets the `Initial` migration recorded as already applied, so existing events and drivers are kept.
+EF Core, on **SQLite or Postgres**, chosen by configuration ([ADR 0005](adr/0005-swappable-database.md)). Code only sees `AppDbContext`. `DatabaseProvider.FromConfiguration` (a factory) picks `SqliteProvider` or `PostgresProvider`, and `AddAppDatabase` registers it with dependency injection. Each provider has its own context subclass and migrations (`Migrations/Sqlite`, `Migrations/Postgres`).
+
+On startup the chosen provider applies its migrations, then seeds an empty content store with the site's original content.
+
+A model change needs a migration for each provider:
 
 ```bash
-cd apps/api
+cd apps/api/src/TeamGondal.Api
 dotnet tool restore
-dotnet ef migrations add <Name> --project src/TeamGondal.Api
+dotnet ef migrations add <Name> --context SqliteDbContext   --output-dir Migrations/Sqlite   --namespace TeamGondal.Api.Migrations.Sqlite
+dotnet ef migrations add <Name> --context PostgresDbContext --output-dir Migrations/Postgres --namespace TeamGondal.Api.Migrations.Postgres
 ```
 
-Railway provides `DATABASE_URL` as a `postgresql://` URI; `ConnectionStrings.Resolve` converts it for Npgsql.
+On Postgres, Railway provides `DATABASE_URL` as a `postgresql://` URI; `ConnectionStrings.Resolve` converts it for Npgsql.
 
 ## Configuration
 
 | Service | Variable | Purpose |
 | --- | --- | --- |
-| api | `DATABASE_URL` | Reference to the Postgres service |
+| api | `DATABASE_PROVIDER` | `sqlite` or `postgres`. Unset: Postgres if `DATABASE_URL` is set, else SQLite |
+| api | `SQLITE_PATH` | SQLite file (default `App_Data/teamgondal.db`; production `/data/teamgondal.db` on a volume) |
+| api | `DATABASE_URL` | Postgres only: reference to the Postgres service |
 | api | `ADMIN_API_KEY` | Protects write endpoints until Discord sign-in |
 | api | `CORS_ORIGINS` | Comma-separated origins allowed for browser calls |
 | bff | `API_URL` | Private URL of the API |

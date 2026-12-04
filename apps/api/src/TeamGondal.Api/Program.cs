@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using TeamGondal.Api.Data;
 using TeamGondal.Api.Modules.Content;
 using TeamGondal.Api.Modules.Racing;
@@ -15,14 +14,8 @@ if (!string.IsNullOrWhiteSpace(port))
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 
-var connectionString = ConnectionStrings.Resolve(builder.Configuration);
-builder.Services.AddDbContext<AppDbContext>(options =>
-{
-    if (connectionString is not null)
-    {
-        options.UseNpgsql(connectionString);
-    }
-});
+// SQLite or Postgres, chosen by configuration (see DatabaseProvider). The rest of the app only sees AppDbContext.
+var database = builder.Services.AddAppDatabase(builder.Configuration);
 
 // The web app origin(s), comma separated, for browser calls. Server side fetches need no CORS.
 var allowedOrigins = (builder.Configuration["CORS_ORIGINS"] ?? "http://localhost:3000")
@@ -45,15 +38,9 @@ app.MapEventEndpoints();
 app.MapDriverEndpoints();
 app.MapContentEndpoints();
 
-if (connectionString is null)
+using (var scope = app.Services.CreateScope())
 {
-    app.Logger.LogWarning("No database configured. Set DATABASE_URL to enable data endpoints.");
-}
-else
-{
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await DatabaseStartup.PrepareAsync(db, app.Logger);
+    await database.PrepareAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), app.Logger);
 }
 
 app.Run();

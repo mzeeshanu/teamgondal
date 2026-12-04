@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace TeamGondal.Api.Migrations
+namespace TeamGondal.Api.Migrations.Postgres
 {
     /// <inheritdoc />
     public partial class Content : Migration

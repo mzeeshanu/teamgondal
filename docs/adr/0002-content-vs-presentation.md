@@ -9,7 +9,7 @@ Crew bios, Discord servers, videos, brand text and mod links were TypeScript con
 
 ## Decision
 
-* **Content** is stored in the API's `Content` module (Postgres) and edited through admin endpoints now, admin pages later. It is plain data. Long text allows paragraphs and `[text](url)` links only, rendered by the web app's `RichText` without injecting HTML.
+* **Content** is stored in the API's `Content` module (its database: SQLite now, see ADR 0005) and edited through admin endpoints now, admin pages later. It is plain data. Long text allows paragraphs and `[text](url)` links only, rendered by the web app's `RichText` without injecting HTML.
 * **View models** (BFF) combine content with live data. No styling, no UI labels.
 * **Presentation** (web) owns markup, themes and UI microcopy: button labels, tile captions, ledes and empty states.
 

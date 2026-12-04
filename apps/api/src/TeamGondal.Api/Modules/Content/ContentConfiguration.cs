@@ -9,10 +9,9 @@ internal static class LinksColumn
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    /// <summary>Stores a list of links as one jsonb column.</summary>
+    /// <summary>Stores a list of links as one JSON column (jsonb on Postgres, text on SQLite).</summary>
     public static void HasLinks<T>(this EntityTypeBuilder<T> e, System.Linq.Expressions.Expression<Func<T, List<SocialLinkData>>> links) where T : class =>
         e.Property(links)
-            .HasColumnType("jsonb")
             .HasConversion(
                 v => JsonSerializer.Serialize(v, Json),
                 v => JsonSerializer.Deserialize<List<SocialLinkData>>(v, Json) ?? new List<SocialLinkData>(),

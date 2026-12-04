@@ -8,32 +8,30 @@ The home of **Team Gondal**, the sim racing community from [techyGondal](https:/
 | --- | --- | --- |
 | `apps/web` | Public website: presentation and themes only | Next.js 15, React 19, Tailwind CSS 4 |
 | `apps/bff` | Backend for frontend: page view models, caching, server panels, Discord | Node 22, Hono, TypeScript |
-| `apps/api` | Data and business rules: content, events, drivers (accounts next) | ASP.NET Core (.NET 10), EF Core, PostgreSQL |
+| `apps/api` | Data and business rules: content, events, drivers (accounts next) | ASP.NET Core (.NET 10), EF Core, SQLite (Postgres-ready) |
 | `packages/contracts` | View-model schemas shared by bff and web | TypeScript, zod |
 | `packages/api-client` | Typed API client generated from the OpenAPI spec | openapi-typescript |
 | `docs` | Architecture, decisions, roadmap, deployment | |
 
-How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Everything deploys to [Railway](https://railway.com): `web`, `bff`, `api` and `postgres`. See [docs/DEPLOY.md](docs/DEPLOY.md).
+How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Everything deploys to [Railway](https://railway.com): `web`, `bff` and `api` (with its SQLite file on a volume). See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 Content (brands, crew, Discord servers, videos, games, mod links) lives in the API and is changed with `PUT /api/content/*` and the admin key. Race modes and the weekly schedule are run from `/race-control`; see [Race control](docs/RACE_CONTROL.md).
 
 ## Run it locally
 
-Requirements: Node 22+, .NET 10 SDK, Docker (for Postgres).
+Requirements: Node 22+ and the .NET 10 SDK. No database server: the API uses a SQLite file by default.
 
 ```bash
 npm install                      # once, at the repo root (npm workspaces)
 
-# 1. Database
-docker run -d --name tg-postgres -p 55432:5432 -e POSTGRES_PASSWORD=postgres postgres:17
+# 1. API (http://localhost:5231, OpenAPI at /openapi/v1.json). Creates App_Data/teamgondal.db, migrates and seeds on start.
+#    To use Postgres instead, add DATABASE_PROVIDER=postgres and ConnectionStrings__Default=... (see docs/adr/0005).
+ADMIN_API_KEY=dev-key dotnet run --project apps/api/src/TeamGondal.Api --urls http://localhost:5231
 
-# 2. API (http://localhost:5231, OpenAPI at /openapi/v1.json). Migrates and seeds on start.
-ConnectionStrings__Default="Host=localhost;Port=55432;Database=teamgondal;Username=postgres;Password=postgres" ADMIN_API_KEY=dev-key dotnet run --project apps/api/src/TeamGondal.Api --urls http://localhost:5231
-
-# 3. BFF (http://localhost:4100). Copy apps/bff/.env.example to apps/bff/.env first.
+# 2. BFF (http://localhost:4100). Copy apps/bff/.env.example to apps/bff/.env first.
 npm run dev:bff
 
-# 4. Web (http://localhost:3000)
+# 3. Web (http://localhost:3000)
 BFF_URL=http://localhost:4100 npm run dev:web
 ```
 

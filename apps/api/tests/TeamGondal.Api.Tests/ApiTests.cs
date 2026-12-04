@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
 using TeamGondal.Api.Common;
 using TeamGondal.Api.Data;
 using TeamGondal.Api.Modules.Racing;
@@ -36,6 +37,14 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var events = await client.GetFromJsonAsync<List<RaceEvent>>("/api/events?upcoming=true");
         Assert.NotNull(events);
         Assert.Contains(events, e => e.Track == "Nordschleife");
+    }
+
+    [Fact]
+    public void Runs_on_its_own_sqlite_file()
+    {
+        var provider = factory.Services.GetRequiredService<DatabaseProvider>();
+        Assert.Equal(factory.DatabasePath, Assert.IsType<SqliteProvider>(provider).Path);
+        Assert.True(File.Exists(factory.DatabasePath));
     }
 
     [Fact]
