@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { LiveFeed } from "@/lib/liveTiming";
+import type { LiveFeed } from "@tg/contracts";
 
 type Props = {
   /** Server status from the page render, shown until (or instead of) the live feed. */

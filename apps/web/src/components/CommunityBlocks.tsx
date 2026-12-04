@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { PlatformIcon, platformHover } from "./PlatformIcon";
-import type { CrewMember, CrewVideo } from "@/lib/crew";
-import type { DiscordServer } from "@/lib/discord";
+import type { CrewMember, DiscordServerCard, Video } from "@tg/contracts";
 
 function Avatar({ member, size }: { member: CrewMember; size: "sm" | "lg" }) {
   const box = size === "lg" ? "h-16 w-16" : "h-12 w-12 sm:h-14 sm:w-14";
@@ -80,10 +79,8 @@ export function CrewRow({ member }: { member: CrewMember }) {
   );
 }
 
-type ServerProps = { invite: string; server: DiscordServer | null; fallbackName: string; blurb: string; primary: boolean };
-
-export function ServerCard({ invite, server, fallbackName, blurb, primary }: ServerProps) {
-  const name = server?.name ?? fallbackName;
+export function ServerCard({ server }: { server: DiscordServerCard }) {
+  const { invite, name, icon, blurb, primary } = server;
   return (
     <article
       className={`relative flex h-full flex-col overflow-hidden rounded-xl border p-6 ${
@@ -92,8 +89,8 @@ export function ServerCard({ invite, server, fallbackName, blurb, primary }: Ser
     >
       <PlatformIcon name="discord" className="absolute -right-6 -bottom-8 h-40 w-40 text-white/10" />
       <div className="relative flex items-center gap-4">
-        {server?.icon ? (
-          <img src={server.icon} alt="" loading="lazy" className="h-14 w-14 rounded-xl bg-ink object-cover" />
+        {icon ? (
+          <img src={icon} alt="" loading="lazy" className="h-14 w-14 rounded-xl bg-ink object-cover" />
         ) : (
           <span className="grid h-14 w-14 place-items-center rounded-xl bg-[#5865f2] text-white">
             <PlatformIcon name="discord" className="h-7 w-7" />
@@ -121,7 +118,7 @@ export function ServerCard({ invite, server, fallbackName, blurb, primary }: Ser
   );
 }
 
-export function CrewVideoGrid({ videos }: { videos: CrewVideo[] }) {
+export function CrewVideoGrid({ videos }: { videos: Video[] }) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {videos.map((v) => (

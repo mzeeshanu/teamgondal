@@ -1,0 +1,29 @@
+{
+  "name": "teamgondal",
+  "private": true,
+  "description": "Team Gondal: web (presentation), bff (backend for frontend) and shared packages. The .NET API lives in apps/api.",
+  "workspaces": [
+    "packages/*",
+    "apps/bff",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "npm run dev -w @tg/web",
+    "dev:bff": "npm run dev -w @tg/bff",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.34"
+    },
+    "tsup": {
+      "esbuild": "^0.28.2"
+    }
+  }
+}

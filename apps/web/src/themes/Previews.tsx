@@ -1,0 +1,75 @@
+import type { ThemeId } from "@tg/contracts/themes";
+
+/** A tiny drawing of each theme's layout, for the picker. */
+export function ThemePreview({ id, className = "" }: { id: ThemeId; className?: string }) {
+  return (
+    <svg viewBox="0 0 160 100" className={className} aria-hidden="true">
+      <rect width="160" height="100" rx="6" fill="#0c0d0f" />
+      {id === "tower" && <Tower />}
+      {id === "dock" && <Dock />}
+      {id === "auto" && (
+        <>
+          <clipPath id="auto-l">
+            <polygon points="0,0 100,0 60,100 0,100" />
+          </clipPath>
+          <clipPath id="auto-r">
+            <polygon points="100,0 160,0 160,100 60,100" />
+          </clipPath>
+          <g clipPath="url(#auto-l)">
+            <Tower />
+          </g>
+          <g clipPath="url(#auto-r)">
+            <Dock />
+          </g>
+          <line x1="100" y1="0" x2="60" y2="100" stroke="#ffd100" strokeWidth="1.5" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function Content({ x, y, w }: { x: number; y: number; w: number }) {
+  return (
+    <>
+      <rect x={x} y={y} width={w} height="22" rx="2" fill="#15171b" />
+      <rect x={x} y={y + 28} width={w * 0.48} height="16" rx="2" fill="#15171b" />
+      <rect x={x + w * 0.52} y={y + 28} width={w * 0.48} height="16" rx="2" fill="#15171b" />
+      <rect x={x} y={y + 50} width={w} height="10" rx="2" fill="#15171b" />
+    </>
+  );
+}
+
+function Tower() {
+  return (
+    <>
+      <rect x="0" y="0" width="44" height="100" fill="#15171b" />
+      <rect x="6" y="8" width="28" height="5" rx="1" fill="#f3f0e8" opacity=".8" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i}>
+          <rect x="6" y={24 + i * 11} width="6" height="5" rx="1" fill={i === 1 ? "#ffd100" : "#2a2d33"} />
+          <rect x="15" y={24 + i * 11} width="16" height="5" rx="1" fill={i === 1 ? "#f3f0e8" : "#2a2d33"} />
+          <rect x="34" y={24 + i * 11} width="5" height="5" rx="1" fill="#2a2d33" />
+        </g>
+      ))}
+      <rect x="6" y="86" width="32" height="7" rx="1.5" fill="#ffd100" />
+      <Content x={52} y={10} w={100} />
+    </>
+  );
+}
+
+function Dock() {
+  return (
+    <>
+      <rect x="0" y="0" width="160" height="10" fill="#15171b" />
+      <Content x={10} y={16} w={140} />
+      <rect x="38" y="78" width="84" height="16" rx="5" fill="#15171b" stroke="#2a2d33" />
+      {Array.from({ length: 10 }, (_, i) => (
+        <rect key={i} x={50 + i * 6} y="80.5" width="4" height="2" rx="1" fill={i < 4 ? "#22c55e" : i < 6 ? "#ffd100" : "#2a2d33"} />
+      ))}
+      <rect x="71" y="84.5" width="18" height="7" rx="1.5" fill="#0c0d0f" stroke="#ffd100" strokeWidth=".8" />
+      {[44, 56, 96, 108].map((x) => (
+        <rect key={x} x={x} y="85.5" width="8" height="5" rx="1" fill="#2a2d33" />
+      ))}
+    </>
+  );
+}

@@ -1,6 +1,5 @@
-import { lapTime, type PanelDriver, type TrackRecords } from "@/lib/panelStats";
-
-const day = (at: string) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+import type { PanelDriver, TrackRecords } from "@tg/contracts";
+import { hours, lapTime, shortDay as day } from "@/format";
 
 /** Best laps by track: one card per track, fastest first. */
 export function LapBoard({ records, limit = 10 }: { records: TrackRecords[]; limit?: number }) {
@@ -31,8 +30,6 @@ export function LapBoard({ records, limit = 10 }: { records: TrackRecords[]; lim
     </div>
   );
 }
-
-const hours = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(1)} h` : `${Math.round(s / 60)} min`);
 
 /** Everyone who has driven on a server, most time behind the wheel first. */
 export function DriverTable({ drivers }: { drivers: PanelDriver[] }) {

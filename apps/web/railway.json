@@ -2,11 +2,11 @@
   "$schema": "https://railway.com/railway.schema.json",
   "build": {
     "builder": "RAILPACK",
-    "buildCommand": "npm run build",
-    "watchPatterns": ["/apps/web/**"]
+    "buildCommand": "npm run build -w @tg/web",
+    "watchPatterns": ["/apps/web/**", "/packages/**", "/package-lock.json"]
   },
   "deploy": {
-    "startCommand": "npm run start",
+    "startCommand": "npm run start -w @tg/web",
     "healthcheckPath": "/",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",

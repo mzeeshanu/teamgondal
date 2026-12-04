@@ -1,0 +1,32 @@
+{
+  "name": "@tg/bff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend for the web app: page view models, aggregation, caching and every external read. The browser never talks to it except for the live feed.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "lint": "eslint src test",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@tg/api-client": "*",
+    "@tg/contracts": "*",
+    "hono": "^4.10.6",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@types/node": "^22",
+    "eslint": "^9",
+    "tsup": "^8.5.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5",
+    "typescript-eslint": "^8.47.0",
+    "vitest": "^4.0.10"
+  }
+}

@@ -1,34 +1,18 @@
-import { acServer } from "@/lib/acServer";
+import { bff } from "@/data/bff";
 
-// Proxies the hosting panel's public live feed so the browser only talks to teamgondal.com.
-// Every viewer polls once a second; one shared copy per second keeps the panel to one request.
+// The live feed for the browser, read through the BFF so the browser only talks to teamgondal.com.
+// The BFF keeps one shared copy per second, so many viewers still make one panel request.
 
 export const dynamic = "force-dynamic";
 
-let cached: { at: number; body: string; status: number } | null = null;
-let inflight: Promise<{ at: number; body: string; status: number }> | null = null;
-
-async function fetchFeed() {
-  try {
-    const res = await fetch(`${acServer.panelUrl}/public/live.json`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(4000),
-    });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !type.includes("json")) return { at: Date.now(), body: '{"error":"unavailable"}', status: 502 };
-    return { at: Date.now(), body: await res.text(), status: 200 };
-  } catch {
-    return { at: Date.now(), body: '{"error":"unreachable"}', status: 502 };
-  }
-}
-
 export async function GET() {
-  if (!cached || Date.now() - cached.at > 900) {
-    inflight ??= fetchFeed().finally(() => (inflight = null));
-    cached = await inflight;
+  try {
+    const res = await fetch(bff.url("/v1/live"), { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    return new Response(res.body, {
+      status: res.status,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  } catch {
+    return Response.json({ error: "unreachable" }, { status: 502, headers: { "cache-control": "no-store" } });
   }
-  return new Response(cached.body, {
-    status: cached.status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-  });
 }

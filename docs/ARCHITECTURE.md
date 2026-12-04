@@ -1,50 +1,101 @@
 # Architecture
 
 ```
-            teamgondal.com
-                  │
-          ┌───────▼────────┐        private network        ┌──────────────┐
- Browser ─►  web (Next.js) ├──────────────────────────────►│ api (.NET 10)│
-          └────────────────┘   API_URL (railway.internal)  └──────┬───────┘
-                                                                  │ DATABASE_URL
-                                                           ┌──────▼───────┐
-                                                           │  PostgreSQL  │
-                                                           └──────────────┘
+                 teamgondal.com
+                       │
+               ┌───────▼────────┐  private network   ┌──────────────┐  private network  ┌───────────────┐
+  Browser ────►│ web  (Next.js) ├───────────────────►│ bff  (Hono)  ├──────────────────►│ api  (.NET 10)│
+               └────────────────┘      BFF_URL       └──────┬───────┘      API_URL      └──────┬────────┘
+                presentation only                           │ also reads                       │ DATABASE_URL
+                                                            ▼                           ┌──────▼───────┐
+                                         AC panels · Elite's panel · Discord · live feed│  PostgreSQL  │
+                                                                                        └──────────────┘
 ```
 
-## Principles
+Three tiers, one direction. Each tier only talks to the one to its right.
 
-* **The web app renders on the server.** Pages fetch from the API over Railway's private network, so the API does not need to be public at first. Pages revalidate every 60 seconds.
-* **The API owns the data.** All business rules and validation live in `apps/api`. The web app never talks to Postgres directly.
-* **Each app deploys on its own.** Railway watch patterns mean a change in `apps/web` only redeploys the web service, and the same for the API.
-* **Pages degrade gracefully.** If the API is down, pages show a friendly empty state instead of an error.
+| Tier | Folder | Owns | Never does |
+| --- | --- | --- | --- |
+| **web** | `apps/web` | Markup, themes, UI copy, routing | Call the API, panels or Discord; hold secrets |
+| **bff** | `apps/bff` | One view model per page, aggregation, caching, external reads, panel logins | Store data; render markup |
+| **api** | `apps/api` | Data and business rules, validation, migrations | Know about pages or themes |
+
+Shared packages:
+
+| Package | What |
+| --- | --- |
+| `packages/contracts` (`@tg/contracts`) | zod schemas and TS types for everything the BFF sends the web app, plus routes and theme ids. Data only. |
+| `packages/api-client` (`@tg/api-client`) | Typed client for the API, generated from its OpenAPI spec (`npm run generate -w @tg/api-client`). Used by the BFF only. |
+
+Decisions are recorded in [docs/adr](adr/).
+
+## Content vs presentation
+
+The rule from [ADR 0002](adr/0002-content-vs-presentation.md):
+
+1. **Content** lives in the API's `Content` module: brands (both tabs), crew, Discord servers, videos, hero clips, games, ticker words, mod download links and a few settings. It is plain data: no markup, no CSS, no layout. Long text allows paragraphs and `[text](url)` links, nothing else.
+2. **View models** are built by the BFF, one per page (`HubPage`, `RacesPage`, `ShellModel`…). They merge content with live data and carry no styling.
+3. **Presentation** is the web app. Pages take a view model and render it; a theme supplies the frame. Words that only exist to label the UI (button text, tile captions, ledes) stay in the web app.
+
+So: changing a theme never touches data, and changing content never touches markup.
+
+## Web
+
+* `src/data/bff.ts` is the only data source. Server components call `bff.shell()` and `bff.page(key, tab)`.
+* ESLint blocks `@/lib/*`, `@tg/api-client` and `process.env` outside `src/data/bff.ts` and `src/site.ts`.
+* Pages are static with ISR (`revalidate` per page). At build time the BFF isn't reachable, so pages render a placeholder and refresh on first request. At runtime a failed read throws, so Next keeps serving the last good page.
+* The browser polls `/api/live` and `/api/live/map`; those route handlers forward to the BFF. Nothing else of the BFF is reachable from the browser.
+* Race control's server actions post to the BFF and redirect back with `?ok=` or `?error=`.
+* Shared section bodies live in `src/sections/*`, so both tabs render the same templates.
+
+### Themes
+
+[ADR 0003](adr/0003-themes.md). Two frames, the same `ShellModel`:
+
+* **Timing tower** (`src/themes/tower`): a 280 px rail of timing rows (P1–P5 with a live figure each), the brand switch, server status and tools. Below 1024 px it becomes a top bar with a drawer.
+* **Steering dock** (`src/themes/dock`): a slim top bar, plus a bottom dock with shift lights that fill with drivers, an LCD for Live and four section buttons. Full width on phones.
+* **Auto** (default): tower from 1024 px up, dock below.
+
+Both frames are in every page. `ThemeScript` sets `html[data-theme]` from localStorage before paint, and CSS shows one frame. The server never needs the choice, so pages stay static and nothing flashes. The choice is saved in localStorage and a `tg-theme` cookie, and moves to the profile once accounts exist. It can be changed from the first-visit card, the theme button in either frame, or `/settings`.
+
+## BFF
+
+Hono on Node 22, built with tsup, tested with vitest.
+
+| Method | Route | Used by |
+| --- | --- | --- |
+| GET | `/health` | Railway |
+| GET | `/v1/shell` | every page (frame, nav, live counts) |
+| GET | `/v1/pages/{hub,leaderboard,races,live,drivers,about}?tab=gondal\|elite` | pages |
+| GET | `/v1/live`, `/v1/live/map?t=` | the browser, through web's `/api/live*` |
+| GET | `/v1/race-control?from=` | `/race-control` |
+| POST | `/v1/race-control/{start,back-to-schedule,schedule,unschedule,setup}` | race control actions |
+
+* `src/sources/*` read the outside world (API, panels, Discord, live feed). `src/views/*` turn that into view models.
+* Caching is in memory: `swr(ttl, fn, { maxStaleMs })` serves stale data while it refreshes, and keeps the last good value when a source fails. Race control actions clear the race caches.
+* Tests check every page on both tabs against the contracts.
+* The BFF has no public domain. Race control has no sign-in yet, so its routes must stay private.
 
 ## API
 
-Minimal APIs grouped by feature in `src/TeamGondal.Api/Endpoints`.
+A modular monolith: one deployable, split by feature under `src/TeamGondal.Api/Modules`. Each module has its own entities, EF configuration and endpoints.
 
-| Method | Route | Auth |
+| Module | Routes | Auth |
 | --- | --- | --- |
-| GET | `/health` | none |
-| GET | `/api/events?upcoming=true` | none |
-| GET | `/api/events/{id}` | none |
-| POST, DELETE | `/api/events` | `X-Admin-Key` |
-| GET | `/api/drivers`, `/api/drivers/{id}` | none |
-| POST | `/api/drivers` | `X-Admin-Key` |
+| Racing | `GET /api/events`, `/api/events/{id}`, `/api/drivers`, `/api/drivers/{id}`; `POST`/`DELETE` | writes: `X-Admin-Key` |
+| Content | `GET /api/content` (the whole bundle); `PUT /api/content/{brands,crew,servers,videos,hero-clips,games,ticker,mods,settings}` (replace all) | writes: `X-Admin-Key` |
 
-The admin key is a stopgap. It is replaced by Discord sign in with roles (see the roadmap).
+Later modules: `Identity`, `Community`, `Commerce` ([ADR 0004](adr/0004-identity-in-api.md), [Roadmap](ROADMAP.md)).
 
-## Data
+### Data
 
-EF Core with Npgsql. The schema is created on startup with `EnsureCreated` while the model is young. Before real data matters, switch to migrations:
+EF Core with Npgsql and migrations (`src/TeamGondal.Api/Migrations`). On startup `DatabaseStartup` applies migrations, then seeds an empty content store with the site's original content. A database made by the old `EnsureCreated` gets the `Initial` migration recorded as already applied, so existing events and drivers are kept.
 
 ```bash
-dotnet tool install --global dotnet-ef
-cd apps/api/src/TeamGondal.Api
-dotnet ef migrations add Initial
+cd apps/api
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/TeamGondal.Api
 ```
-
-then replace `EnsureCreatedAsync()` with `MigrateAsync()` in `Program.cs`.
 
 Railway provides `DATABASE_URL` as a `postgresql://` URI; `ConnectionStrings.Resolve` converts it for Npgsql.
 
@@ -53,8 +104,14 @@ Railway provides `DATABASE_URL` as a `postgresql://` URI; `ConnectionStrings.Res
 | Service | Variable | Purpose |
 | --- | --- | --- |
 | api | `DATABASE_URL` | Reference to the Postgres service |
-| api | `ADMIN_API_KEY` | Protects write endpoints until Discord auth |
-| api | `CORS_ORIGINS` | Comma separated origins allowed for browser calls |
-| web | `API_URL` | Private URL of the API service |
-| web | `NEXT_PUBLIC_DISCORD_INVITE` | Discord invite link (build time) |
+| api | `ADMIN_API_KEY` | Protects write endpoints until Discord sign-in |
+| api | `CORS_ORIGINS` | Comma-separated origins allowed for browser calls |
+| bff | `API_URL` | Private URL of the API |
+| bff | `SITE_URL` | Canonical site URL, for the shell |
+| bff | `AC_SERVER_HOST`, `AC_SERVER_HTTP_PORT`, `AC_SERVER_PANEL_URL` | Our Assetto Corsa server and its panel |
+| bff | `AC_PANEL_USER`, `AC_PANEL_PASSWORD` | Panel account with the Write role (secret) |
+| bff | `AC_SCHEDULE_TZ` | Time zone of the weekly schedule (default `America/Denver`) |
+| bff | `ELITE_SERVER_HOST`, `ELITE_SERVER_HTTP_PORT` | Elite Automotive Club's server |
+| bff | `FRIEND_PANEL_URL`, `FRIEND_PANEL_USER`, `FRIEND_PANEL_PASSWORD` | Elite's panel, read only (secret) |
+| web | `BFF_URL` | Private URL of the BFF |
 | web | `NEXT_PUBLIC_SITE_URL` | Canonical site URL |

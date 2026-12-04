@@ -1,105 +1,54 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { clearSchedule, listRaces, saveRace, scheduledNow, setWeeklySchedule, startRace, WEEK, type Day } from "@/lib/acPanel";
+import { days, type ActionResult, type Day } from "@tg/contracts";
+import { bff } from "@/data/bff";
 
-// Anyone who can open /race-control can use these. The website signs in to the panel with
-// AC_PANEL_USER and AC_PANEL_PASSWORD from its environment.
+// Anyone who can open /race-control can use these. They go to the BFF over the private network;
+// the BFF holds the panel login and clears its race caches after every change.
 
-function done(message: string, ok = true): never {
-  revalidateTag("ac-races");
+function done(result: ActionResult): never {
   revalidatePath("/races");
-  redirect(`/race-control?${ok ? "ok" : "error"}=${encodeURIComponent(message)}`);
+  revalidatePath("/");
+  redirect(`/race-control?${result.ok ? "ok" : "error"}=${encodeURIComponent(result.message)}`);
 }
 
-async function attempt(fn: () => Promise<string>) {
-  let message: string;
-  try {
-    message = await fn();
-  } catch (err) {
-    done(err instanceof Error ? err.message : "Something went wrong.", false);
-  }
-  done(message);
-}
+const ref = (form: FormData) => ({ id: String(form.get("id") ?? ""), name: String(form.get("name") ?? "the race") });
 
 export async function startNow(form: FormData) {
-  const id = String(form.get("id"));
-  const name = String(form.get("name") ?? "the race");
-  await attempt(async () => {
-    await startRace(id);
-    return `${name} is starting. It stays on until the next scheduled race.`;
-  });
+  done(await bff.action("/v1/race-control/start", ref(form)));
 }
 
 export async function backToSchedule() {
-  await attempt(async () => {
-    const now = scheduledNow(await listRaces());
-    if (!now) return "Nothing is scheduled for now.";
-    await startRace(now.race.id);
-    return `Back on schedule: ${now.race.name} is starting.`;
-  });
+  done(await bff.action("/v1/race-control/back-to-schedule"));
 }
 
 export async function saveSchedule(form: FormData) {
-  const id = String(form.get("id"));
-  const name = String(form.get("name") ?? "the race");
-  const days = WEEK.filter((d) => form.getAll("days").includes(d)) as Day[];
-  const time = String(form.get("time") ?? "");
-  await attempt(async () => {
-    if (!/^\d{2}:\d{2}$/.test(time)) throw new Error("Pick a start time.");
-    if (days.length === 0) {
-      await clearSchedule(id);
-      return `${name} is off the schedule.`;
-    }
-    await setWeeklySchedule(id, days, time);
-    const names: Record<string, string> = { MO: "Mon", TU: "Tue", WE: "Wed", TH: "Thu", FR: "Fri", SA: "Sat", SU: "Sun" };
-    return `${name} now starts every ${days.map((d) => names[d]).join(", ")} at ${time}.`;
-  });
+  const picked = form.getAll("days").map(String);
+  const chosen = days.filter((d) => picked.includes(d)) as Day[];
+  done(await bff.action("/v1/race-control/schedule", { ...ref(form), days: chosen, time: String(form.get("time") ?? "") }));
 }
 
 export async function unschedule(form: FormData) {
-  const id = String(form.get("id"));
-  const name = String(form.get("name") ?? "the race");
-  await attempt(async () => {
-    await clearSchedule(id);
-    return `${name} is off the schedule.`;
-  });
+  done(await bff.action("/v1/race-control/unschedule", ref(form)));
 }
 
-const minutes = (form: FormData, key: string, max: number) => {
-  const n = Math.round(Number(form.get(key) || 0));
-  if (!Number.isFinite(n) || n < 0 || n > max) throw new Error(`${key[0].toUpperCase()}${key.slice(1)} must be between 0 and ${max}.`);
-  return n;
-};
+const num = (form: FormData, key: string) => Math.round(Number(form.get(key) || 0));
 
 /** Saves a race from the setup form, and starts it when the Start button was pressed. */
 export async function setUpRace(form: FormData) {
-  const start = form.get("intent") === "start";
-  await attempt(async () => {
-    const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
-    if (!name || name.length > 60) throw new Error("Give the race a name of up to 60 characters.");
-    const [track, layout = ""] = String(form.get("track") ?? "").split("|");
-    const cars = [...new Set(form.getAll("cars").map(String))];
-    if (cars.length === 0) throw new Error("Pick at least one car.");
-    if (cars.length > 30) throw new Error("Pick 30 cars or fewer.");
-    const raceIn = form.get("raceIn") === "Time" ? "Time" : "Laps";
-    const setup = {
-      name,
-      track,
-      layout,
-      cars,
-      practice: minutes(form, "practice", 1440),
-      qualify: minutes(form, "qualify", 120),
-      race: minutes(form, "race", raceIn === "Laps" ? 100 : 180),
-      raceIn,
-      timeOfDay: String(form.get("timeOfDay") ?? "14:00"),
-    } as const;
-    if (!setup.practice && !setup.qualify && !setup.race) throw new Error("Turn on at least one session.");
-    if (!/^\d{2}:\d{2}$/.test(setup.timeOfDay)) throw new Error("Pick a time of day.");
-    const id = await saveRace(setup);
-    if (!start) return `${name} is saved. Start it or schedule it below.`;
-    await startRace(id);
-    return `${name} is starting. It stays on until the next scheduled race.`;
-  });
+  const [track, layout = ""] = String(form.get("track") ?? "").split("|");
+  const setup = {
+    name: String(form.get("name") ?? "").trim().replace(/\s+/g, " "),
+    track,
+    layout,
+    cars: [...new Set(form.getAll("cars").map(String))],
+    practice: num(form, "practice"),
+    qualify: num(form, "qualify"),
+    race: num(form, "race"),
+    raceIn: form.get("raceIn") === "Time" ? "Time" : "Laps",
+    timeOfDay: String(form.get("timeOfDay") ?? "14:00"),
+  };
+  done(await bff.action("/v1/race-control/setup", { setup, start: form.get("intent") === "start" }));
 }

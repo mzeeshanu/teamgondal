@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { HeroClip } from "@/lib/clips";
+import type { HeroClip } from "@tg/contracts";
 
 /**
  * Clips that play one after another behind the home page title, fading between them.

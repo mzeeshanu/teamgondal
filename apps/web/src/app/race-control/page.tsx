@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageHeading } from "@/components/Headings";
-import { catalog as getCatalog, listRaces, panelConfigured, scheduledNow, scheduleZone, WEEK, weekAhead, type PanelRace } from "@/lib/acPanel";
-import { getAcServerStatus } from "@/lib/acServer";
+import { days, type RaceControlPage as Model } from "@tg/contracts";
+import { bff } from "@/data/bff";
+import { startTime, zoneName } from "@/format";
 import { backToSchedule, saveSchedule, setUpRace, startNow, unschedule } from "./actions";
 
 export const metadata: Metadata = { title: "Race control", robots: { index: false } };
@@ -14,7 +15,7 @@ export default async function RaceControlPage({ searchParams }: { searchParams: 
   const { ok, error, from } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <div className="px-4 md:px-8 xl:px-12 py-12">
       <PageHeading kicker="Assetto Corsa server" title="Race" accent="control" />
 
       {ok && <p className="mb-6 rounded-lg border border-green-600/50 bg-green-950/40 p-4 text-green-300">{ok}</p>}
@@ -25,22 +26,24 @@ export default async function RaceControlPage({ searchParams }: { searchParams: 
   );
 }
 
+type Ready = Extract<Model, { state: "ready" }>;
+
 async function Control({ from }: { from?: string }) {
-  if (!panelConfigured()) {
-    return <p className="text-muted">The website has no panel login yet: set AC_PANEL_USER and AC_PANEL_PASSWORD.</p>;
-  }
-  let races: PanelRace[];
-  let setup: Awaited<ReturnType<typeof getCatalog>>;
+  let model: Model | null;
   try {
-    [races, setup] = await Promise.all([listRaces(), getCatalog(from)]);
-  } catch (err) {
-    return <p className="text-red-300">Could not reach the server panel: {err instanceof Error ? err.message : "unknown error"}</p>;
+    model = await bff.raceControl(from);
+  } catch {
+    return <p className="text-red-300">Could not reach the BFF. Try again in a moment.</p>;
   }
-  const status = await getAcServerStatus();
+  if (!model || model.state === "unconfigured") {
+    return <p className="text-muted">The BFF has no panel login yet: set AC_PANEL_USER and AC_PANEL_PASSWORD on it.</p>;
+  }
+  if (model.state === "unreachable") {
+    return <p className="text-red-300">Could not reach the server panel: {model.error}</p>;
+  }
+  const { races, status, planned, ahead, zone } = model;
   const running = races.find((r) => r.running);
-  const planned = scheduledNow(races);
-  const offSchedule = planned && running?.id !== planned.race.id;
-  const ahead = weekAhead(races);
+  const offSchedule = planned && running?.id !== planned.raceId;
   const restartWarning = (name: string) =>
     `Start ${name} now? The server restarts${status?.players ? ` and ${status.players} connected driver${status.players === 1 ? " is" : "s are"} disconnected` : ""}.`;
 
@@ -58,11 +61,11 @@ async function Control({ from }: { from?: string }) {
         </div>
         <div className="rounded-xl border border-line bg-panel p-6">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">The schedule says</p>
-          <p className="font-display mt-1 text-2xl font-extrabold">{planned?.race.name ?? "Nothing scheduled"}</p>
+          <p className="font-display mt-1 text-2xl font-extrabold">{planned?.name ?? "Nothing scheduled"}</p>
           {offSchedule ? (
             <form action={backToSchedule} className="mt-3">
               <ConfirmButton
-                confirm={restartWarning(planned.race.name)}
+                confirm={restartWarning(planned.name)}
                 pending="Switching…"
                 className="rounded-md bg-racing px-4 py-2 text-sm font-bold text-ink hover:bg-yellow-300 disabled:opacity-60"
               >
@@ -75,12 +78,12 @@ async function Control({ from }: { from?: string }) {
         </div>
       </section>
 
-      <RaceSetupForm setup={setup} fromName={races.find((r) => r.id === from)?.name} warning={restartWarning("this race")} />
+      <RaceSetupForm model={model} fromName={races.find((r) => r.id === from)?.name} warning={restartWarning("this race")} />
 
       <section>
         <h2 className="font-display text-2xl font-extrabold">Race modes</h2>
         <p className="mt-1 text-sm text-muted">
-          Start any mode now to override the schedule. It stays on until the next scheduled start. Times are {scheduleZone.replace("_", " ")}.
+          Start any mode now to override the schedule. It stays on until the next scheduled start. Times are {zoneName(zone)} time.
         </p>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {races.map((race) => (
@@ -124,7 +127,7 @@ async function Control({ from }: { from?: string }) {
                   {race.otherSchedule && <span className="ml-2 normal-case text-yellow-300">(set in the panel, saving here replaces it)</span>}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  {WEEK.map((d) => (
+                  {days.map((d) => (
                     <label key={d} className="cursor-pointer">
                       <input type="checkbox" name="days" value={d} defaultChecked={race.schedule?.days.includes(d)} className="peer sr-only" />
                       <span className="block rounded-md border border-line px-2.5 py-1.5 text-xs font-bold text-muted peer-checked:border-racing peer-checked:bg-racing peer-checked:text-ink peer-focus-visible:ring-2 peer-focus-visible:ring-white">
@@ -165,11 +168,11 @@ async function Control({ from }: { from?: string }) {
           <p className="mt-2 text-muted">Nothing scheduled. Pick days on a mode above.</p>
         ) : (
           <ol className="mt-4 divide-y divide-line rounded-xl border border-line bg-panel">
-            {ahead.map(({ race, at }) => (
-              <li key={`${race.id}-${at.toISOString()}`} className="flex items-center justify-between gap-4 px-5 py-3">
-                <span className="font-semibold">{race.name}</span>
-                <time dateTime={at.toISOString()} className="text-sm text-muted">
-                  {at.toLocaleString("en-US", { timeZone: scheduleZone, weekday: "short", hour: "numeric", minute: "2-digit" })}
+            {ahead.map((s) => (
+              <li key={`${s.raceId}-${s.at}`} className="flex items-center justify-between gap-4 px-5 py-3">
+                <span className="font-semibold">{s.name}</span>
+                <time dateTime={s.at} className="text-sm text-muted">
+                  {startTime(s.at, zone)}
                 </time>
               </li>
             ))}
@@ -181,11 +184,11 @@ async function Control({ from }: { from?: string }) {
 }
 
 function RaceSetupForm({
-  setup: { catalog, setup },
+  model: { catalog, setup },
   fromName,
   warning,
 }: {
-  setup: Awaited<ReturnType<typeof getCatalog>>;
+  model: Ready;
   fromName?: string;
   warning: string;
 }) {

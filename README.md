@@ -6,54 +6,66 @@ The home of **Team Gondal**, the sim racing community from [techyGondal](https:/
 
 | Path | What | Stack |
 | --- | --- | --- |
-| `apps/web` | Public website | Next.js 15, React 19, TypeScript, Tailwind CSS 4 |
-| `apps/api` | Backend API for events, drivers and (soon) results | ASP.NET Core (.NET 10), EF Core, PostgreSQL |
-| `docs` | Architecture, roadmap and deployment notes | |
+| `apps/web` | Public website: presentation and themes only | Next.js 15, React 19, Tailwind CSS 4 |
+| `apps/bff` | Backend for frontend: page view models, caching, server panels, Discord | Node 22, Hono, TypeScript |
+| `apps/api` | Data and business rules: content, events, drivers (accounts next) | ASP.NET Core (.NET 10), EF Core, PostgreSQL |
+| `packages/contracts` | View-model schemas shared by bff and web | TypeScript, zod |
+| `packages/api-client` | Typed API client generated from the OpenAPI spec | openapi-typescript |
+| `docs` | Architecture, decisions, roadmap, deployment | |
 
-Everything deploys to [Railway](https://railway.com) as one project with three services: `web`, `api` and `postgres`. See [docs/DEPLOY.md](docs/DEPLOY.md).
+How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Everything deploys to [Railway](https://railway.com): `web`, `bff`, `api` and `postgres`. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
-The crew, their channels, the featured videos and the Discord servers on the home page are hand edited in `apps/web/src/lib/crew.ts` (avatars go in `apps/web/public/crew`). Discord server names and icons are read live from each invite. The Assetto Corsa server card (AssettoHosting.com) reads live status from the server's lobby port; its address and display names live in `apps/web/src/lib/acServer.ts`, and `tools/discord/setup.mjs` keeps the pinned `#ac-server` post in sync. Race modes and the weekly schedule are run from `/race-control`; see [Race control](docs/RACE_CONTROL.md). The Elite Automotive Club invite can be swapped without a code change by setting `NEXT_PUBLIC_ELITE_DISCORD_INVITE` on the web service.
+Content (brands, crew, Discord servers, videos, games, mod links) lives in the API and is changed with `PUT /api/content/*` and the admin key. Race modes and the weekly schedule are run from `/race-control`; see [Race control](docs/RACE_CONTROL.md).
 
 ## Run it locally
 
 Requirements: Node 22+, .NET 10 SDK, Docker (for Postgres).
 
 ```bash
+npm install                      # once, at the repo root (npm workspaces)
+
 # 1. Database
-docker run -d --name tg-postgres -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:17
+docker run -d --name tg-postgres -p 55432:5432 -e POSTGRES_PASSWORD=postgres postgres:17
 
-# 2. API (http://localhost:5231, OpenAPI at /openapi/v1.json)
-cd apps/api
-ConnectionStrings__Default="Host=localhost;Database=teamgondal;Username=postgres;Password=postgres" \
-ADMIN_API_KEY=dev-key \
-dotnet run --project src/TeamGondal.Api
+# 2. API (http://localhost:5231, OpenAPI at /openapi/v1.json). Migrates and seeds on start.
+ConnectionStrings__Default="Host=localhost;Port=55432;Database=teamgondal;Username=postgres;Password=postgres" ADMIN_API_KEY=dev-key dotnet run --project apps/api/src/TeamGondal.Api --urls http://localhost:5231
 
-# 3. Web (http://localhost:3000)
-cd apps/web
-npm install
-npm run dev
+# 3. BFF (http://localhost:4100). Copy apps/bff/.env.example to apps/bff/.env first.
+npm run dev:bff
+
+# 4. Web (http://localhost:3000)
+BFF_URL=http://localhost:4100 npm run dev:web
 ```
+
+Without panel logins in `apps/bff/.env`, pages show their "can't be read right now" states for panel data. Everything else works.
 
 Create a test event:
 
 ```bash
-curl -X POST http://localhost:5231/api/events \
-  -H "Content-Type: application/json" -H "X-Admin-Key: dev-key" \
-  -d '{"title":"Friday Night Race","game":"Assetto Corsa","track":"Nordschleife","carClass":"GT3","startsAt":"2026-11-06T03:00:00Z"}'
+curl -X POST http://localhost:5231/api/events   -H "Content-Type: application/json" -H "X-Admin-Key: dev-key"   -d '{"title":"Friday Night Race","game":"Assetto Corsa","track":"Nordschleife","carClass":"GT3","startsAt":"2026-11-06T03:00:00Z"}'
+```
+
+After changing the API's endpoints, save its spec and regenerate the client:
+
+```bash
+curl http://localhost:5231/openapi/v1.json -o packages/api-client/openapi.json
+npm run generate -w @tg/api-client
 ```
 
 ## Tests
 
 ```bash
-cd apps/api && dotnet test
-cd apps/web && npm run lint && npm run build
+npm run lint && npm run typecheck && npm test   # web and bff
+npm run build -w @tg/web
+(cd apps/api && dotnet test)
 ```
 
-CI runs both on every push and pull request (`.github/workflows/ci.yml`).
+CI runs all of them on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Docs
 
 * [Architecture](docs/ARCHITECTURE.md)
+* [Decisions (ADRs)](docs/adr/)
 * [Race control](docs/RACE_CONTROL.md)
 * [Roadmap](docs/ROADMAP.md)
 * [Deploying to Railway](docs/DEPLOY.md)

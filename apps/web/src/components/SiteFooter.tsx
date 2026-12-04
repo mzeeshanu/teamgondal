@@ -1,45 +1,52 @@
 import Link from "next/link";
+import type { ShellModel, SocialLink } from "@tg/contracts";
 import { ApexG } from "./ApexG";
 import { PlatformIcon, platformHover } from "./PlatformIcon";
-import type { Platform } from "@/lib/crew";
-import { site } from "@/lib/site";
 
-const follow: { platform: Platform; href: string; label: string }[] = [
-  { platform: "discord", href: "/discord", label: "Discord" },
-  { platform: "youtube", href: site.links.youtube, label: "YouTube" },
-  { platform: "instagram", href: site.links.instagram, label: "Instagram" },
-  { platform: "tiktok", href: site.links.tiktok, label: "TikTok" },
-];
-
-export function SiteFooter() {
+export function SiteFooter({ shell }: { shell: ShellModel }) {
+  const { site, tabs } = shell;
+  const creator = site.socials.find((s) => s.platform === "web");
+  const follow: SocialLink[] = [
+    { platform: "discord", href: "/discord", label: "Discord" },
+    ...site.socials.filter((s) => s.platform !== "web" && s.platform !== "discord"),
+  ];
   return (
     <footer className="mt-24">
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="px-4 md:px-8 xl:px-12">
         <div className="tick-rule" />
         <div className="flex flex-wrap items-center justify-between gap-6 py-8 text-sm text-muted">
           <div className="flex items-center gap-3">
             <ApexG size={28} />
             <p>
-              © {new Date().getFullYear()} Team Gondal. A{" "}
-              <a href={site.links.creator} className="text-cream hover:text-racing">
-                techyGondal
-              </a>{" "}
-              community.
+              © {new Date().getFullYear()} {site.name}.
+              {creator && (
+                <>
+                  {" "}
+                  A{" "}
+                  <a href={creator.href} className="text-cream hover:text-racing">
+                    techyGondal
+                  </a>{" "}
+                  community.
+                </>
+              )}
             </p>
           </div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-wider">
-            {site.nav.map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-cream">
-                {item.label}
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs tracking-wider uppercase">
+            {tabs.gondal.sections.map((s) => (
+              <Link key={s.key} href={s.href} className="hover:text-cream">
+                {s.label}
               </Link>
             ))}
-            <Link href="/race-control" className="text-muted/70 hover:text-cream">
+            <Link href={tabs.gondal.raceControl.href} className="text-muted/70 hover:text-cream">
               ⚙ Race control
+            </Link>
+            <Link href="/settings" className="text-muted/70 hover:text-cream">
+              Appearance
             </Link>
           </nav>
           <ul className="flex flex-wrap gap-2">
             {follow.map((f) => (
-              <li key={f.platform}>
+              <li key={f.href}>
                 <a
                   href={f.href}
                   target="_blank"

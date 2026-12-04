@@ -1,0 +1,68 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using TeamGondal.Api.Common;
+using TeamGondal.Api.Data;
+using TeamGondal.Api.Modules.Content;
+
+namespace TeamGondal.Api.Tests;
+
+public class ContentTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private async Task SeedAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        await ContentSeed.ApplyAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
+
+    [Fact]
+    public async Task Seeded_bundle_has_both_tabs_and_the_crew()
+    {
+        await SeedAsync();
+        var bundle = await factory.CreateClient().GetFromJsonAsync<ContentBundle>("/api/content");
+
+        Assert.NotNull(bundle);
+        Assert.Equal(["gondal", "elite"], bundle.Brands.Select(b => b.Key));
+        Assert.Equal("techyGondal", bundle.Crew[0].Name);
+        Assert.Contains(bundle.Crew[0].Links, l => l.Platform == "youtube");
+        Assert.Equal("Techy Gondal Convoy", bundle.Settings["featuredPlaylist.title"]);
+    }
+
+    [Fact]
+    public async Task Seeding_twice_changes_nothing()
+    {
+        await SeedAsync();
+        await SeedAsync();
+        var bundle = await factory.CreateClient().GetFromJsonAsync<ContentBundle>("/api/content");
+        Assert.Equal(2, bundle!.Brands.Count);
+    }
+
+    [Fact]
+    public async Task Replacing_a_collection_needs_the_admin_key()
+    {
+        var response = await factory.CreateClient().PutAsJsonAsync("/api/content/ticker", new[] { "Spa" });
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_replaces_a_collection_in_order()
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(AdminKeyFilter.HeaderName, ApiFactory.AdminKey);
+
+        var put = await client.PutAsJsonAsync("/api/content/games", new[] { new GameDto("iRacing", "Ovals"), new GameDto("ACC", "GT3") });
+        Assert.Equal(HttpStatusCode.NoContent, put.StatusCode);
+
+        var bundle = await client.GetFromJsonAsync<ContentBundle>("/api/content");
+        Assert.Equal(["iRacing", "ACC"], bundle!.Games.Select(g => g.Name));
+    }
+
+    [Fact]
+    public async Task Invalid_items_are_refused()
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add(AdminKeyFilter.HeaderName, ApiFactory.AdminKey);
+        var put = await client.PutAsJsonAsync("/api/content/games", new[] { new GameDto("", "No name") });
+        Assert.Equal(HttpStatusCode.BadRequest, put.StatusCode);
+    }
+}

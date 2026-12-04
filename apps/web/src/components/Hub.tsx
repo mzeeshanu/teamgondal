@@ -1,37 +1,33 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { ApexG } from "./ApexG";
-import { elite } from "@/lib/elite";
-import { lapTime, type PanelDriver, type TrackRecords } from "@/lib/panelStats";
-import { sectionHref, sections, tabHome, type SectionKey, type Tab } from "@/lib/sections";
+import type { HubPage } from "@tg/contracts";
+import { sectionHref, sections, type SectionKey } from "@tg/contracts/routes";
+import { hours, lapTime } from "@/format";
 
-const hours = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(1)} h` : `${Math.round(s / 60)} min`);
-
-export type HubData = {
-  tab: Tab;
-  /** Best laps by track; null when they can't be read. */
-  records: TrackRecords[] | null;
-  /** Label and value rows for the Races tile. */
-  races: { label: string; value: string }[];
-  live: { players: number; maxPlayers: number; track: string } | null;
-  drivers: PanelDriver[] | null;
-  about: { avatars: { src: string; name: string }[]; blurb: string; open: string };
-  joinUrl: string;
-};
+// Words on the tiles: UI copy, so it lives here and not in the content store.
+const copy = {
+  gondal: { where: "our", title: "The", races: "Schedule and mods", blurb: "The crew and their channels, our Discord servers, videos and what we race.", about: "Crew, socials and Discord" },
+  elite: { where: "their", title: "Their", races: "Race setups and mods", blurb: "The club, its socials and videos, and their Discord.", about: "The club and Discord" },
+} as const;
 
 /**
  * The home page of both tabs below the hero: one tile per menu item, in menu order, each opening its
  * page. Same layout on both tabs; only the data changes.
  */
-export function HubTiles({ tab, records, races, live, drivers, about, joinUrl }: HubData) {
+export function HubTiles({ page }: { page: HubPage }) {
+  const { tab, records, races, live, drivers, avatars } = page;
+  const joinUrl = page.brand.joinUrl;
+  const t = copy[tab];
   const href = (key: SectionKey) => sectionHref(tab, key);
-  const where = tab === "elite" ? "their" : "our";
+  const where = t.where;
   return (
-    <section aria-labelledby="hub-title" className="mx-auto max-w-6xl px-4 pt-12 pb-4">
+    <section aria-labelledby="hub-title" className="px-4 md:px-8 xl:px-12 pt-12 pb-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="kicker">Same order as the menu</p>
           <h2 id="hub-title" className="font-display mt-3 text-3xl leading-[0.95] font-black md:text-4xl">
-            {tab === "elite" ? "Their" : "The"} server at a glance
+            {t.title} server at a glance
           </h2>
         </div>
         <p className="text-sm text-muted">Every tile opens its page.</p>
@@ -68,7 +64,7 @@ export function HubTiles({ tab, records, races, live, drivers, about, joinUrl }:
           )}
         </Tile>
 
-        <Tile k="races" href={href("races")} open={tab === "elite" ? "Race setups and mods" : "Schedule and mods"}>
+        <Tile k="races" href={href("races")} open={t.races}>
           <Rows rows={races} />
         </Tile>
 
@@ -96,9 +92,9 @@ export function HubTiles({ tab, records, races, live, drivers, about, joinUrl }:
           )}
         </Tile>
 
-        <Tile k="about" href={href("about")} open={about.open}>
+        <Tile k="about" href={href("about")} open={t.about}>
           <div className="flex">
-            {about.avatars.map((a, i) => (
+            {avatars.map((a, i) => (
               <img
                 key={a.name}
                 src={a.src}
@@ -108,7 +104,7 @@ export function HubTiles({ tab, records, races, live, drivers, about, joinUrl }:
               />
             ))}
           </div>
-          <p className="mt-3 text-sm text-muted">{about.blurb}</p>
+          <p className="mt-3 text-sm text-muted">{t.blurb}</p>
         </Tile>
       </div>
     </section>
@@ -168,20 +164,18 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 /** Bottom of each home: the other tab. */
-export function OtherTabStrip({ tab }: { tab: Tab }) {
-  const toElite = tab === "gondal";
-  const href = toElite ? elite.href : tabHome("gondal");
+export function OtherTabStrip({ other }: { other: HubPage["other"] }) {
   const inner = (
     <>
       <span className="flex items-center gap-4">
-        {toElite ? (
-          <img src={elite.avatar} alt="" className="h-12 w-12 rounded-full bg-white object-cover" />
+        {other.tab === "elite" ? (
+          <img src={other.avatar} alt="" className="h-12 w-12 rounded-full bg-white object-cover" />
         ) : (
           <ApexG size={48} />
         )}
         <span>
           <span className="kicker">Also racing with us</span>
-          <span className="font-display mt-1 block text-xl font-black">{toElite ? elite.name : "Team Gondal"}</span>
+          <span className="font-display mt-1 block text-xl font-black">{other.name}</span>
         </span>
       </span>
       <span className="font-mono text-xs font-bold tracking-[0.12em] text-racing uppercase group-hover:underline">
@@ -189,15 +183,15 @@ export function OtherTabStrip({ tab }: { tab: Tab }) {
       </span>
     </>
   );
-  const cls = "group mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-10";
+  const cls = "group flex flex-wrap items-center justify-between gap-6 px-4 md:px-8 xl:px-12 py-10";
   return (
     <section className="mt-12 border-y border-line bg-panel">
-      {toElite && elite.external ? (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+      {other.external ? (
+        <a href={other.href} target="_blank" rel="noopener noreferrer" className={cls}>
           {inner}
         </a>
       ) : (
-        <Link href={href} className={cls}>
+        <Link href={other.href} className={cls}>
           {inner}
         </Link>
       )}

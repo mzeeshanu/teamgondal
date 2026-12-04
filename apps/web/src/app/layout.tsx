@@ -1,23 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
-import { site } from "@/lib/site";
+import { bff } from "@/data/bff";
+import { site } from "@/site";
+import { Frame } from "@/themes/Frame";
+import { ThemeScript } from "@/themes/ThemeScript";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: { default: `${site.name} | ${site.tagline}`, template: `%s | ${site.name}` },
-  description: site.description,
-  openGraph: { title: site.name, description: site.description, url: site.url, siteName: site.name },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const shell = await bff.shell().catch(() => null);
+  const info = shell?.site;
+  const name = info?.name ?? site.name;
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: info?.tagline ? `${name} | ${info.tagline}` : name, template: `%s | ${name}` },
+    description: info?.description,
+    openGraph: { title: name, description: info?.description, url: site.url, siteName: name },
+  };
+}
 
 // Also colours the side bar of link embeds in Discord.
 export const viewport: Viewport = { themeColor: "#ffd100" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const shell = await bff.shell();
   return (
-    <html lang="en">
+    // data-theme is set before paint by ThemeScript, so the server's markup differs from the browser's.
+    <html lang="en" data-theme="auto" suppressHydrationWarning>
       <head>
+        <ThemeScript />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -27,9 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body className="min-h-screen">
-        <SiteHeader />
-        <main>{children}</main>
-        <SiteFooter />
+        <Frame shell={shell}>{children}</Frame>
       </body>
     </html>
   );

@@ -17,3 +17,7 @@ out/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Builds
+dist/
+*.tsbuildinfo

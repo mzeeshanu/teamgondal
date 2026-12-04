@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TeamGondal.Api.Data;
-using TeamGondal.Api.Endpoints;
+using TeamGondal.Api.Modules.Content;
+using TeamGondal.Api.Modules.Racing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,11 +40,11 @@ app.MapOpenApi();
 app.MapHealthChecks("/health");
 app.MapGet("/", () => Results.Ok(new { name = "Team Gondal API", status = "ok" })).ExcludeFromDescription();
 
+// Modules
 app.MapEventEndpoints();
 app.MapDriverEndpoints();
+app.MapContentEndpoints();
 
-// Create the schema on startup. Switch to EF Core migrations once the model settles
-// (dotnet ef migrations add Initial) and replace this with db.Database.MigrateAsync().
 if (connectionString is null)
 {
     app.Logger.LogWarning("No database configured. Set DATABASE_URL to enable data endpoints.");
@@ -52,7 +53,7 @@ else
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    await DatabaseStartup.PrepareAsync(db, app.Logger);
 }
 
 app.Run();

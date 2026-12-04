@@ -84,3 +84,38 @@ body {
     animation: none;
   }
 }
+
+/* ---- Themes ----
+   Both frames are in every page; html[data-theme] picks which one shows (set before paint by
+   ThemeScript). Auto: the timing tower from 1024px up, the steering dock below. */
+html[data-theme="tower"] .only-dock,
+html[data-theme="dock"] .only-tower {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  html:not([data-theme="tower"]):not([data-theme="dock"]) .only-dock {
+    display: none !important;
+  }
+  html[data-theme="tower"],
+  html:not([data-theme="tower"]):not([data-theme="dock"]) {
+    --rail-space: 280px;
+  }
+}
+@media (max-width: 1023.98px) {
+  html:not([data-theme="tower"]):not([data-theme="dock"]) .only-tower {
+    display: none !important;
+  }
+  html:not([data-theme="tower"]):not([data-theme="dock"]) {
+    --dock-space: 6.5rem;
+  }
+}
+html[data-theme="dock"] {
+  --dock-space: 6.5rem;
+}
+.frame-main {
+  padding-left: var(--rail-space, 0px);
+  padding-bottom: var(--dock-space, 0px);
+}
+.theme-intro {
+  bottom: calc(var(--dock-space, 0px) + 1rem);
+}

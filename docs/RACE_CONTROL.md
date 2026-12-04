@@ -23,7 +23,7 @@ teamgondal.com, without opening the AssettoHosting panel.
   - A preset changed this way goes back to `tools/ac/presets.json` the next time the sync runs.
 - **Start now overrides the schedule.** The mode stays on until the next scheduled start.
   - "Back to schedule" starts whichever mode the schedule says should be on now.
-- **The website signs in to the panel as `teamgondal-web`.** That account has the Write role. The panel has no write API, so the website uses the same form posts as the panel's own buttons; see `apps/web/src/lib/acPanel.ts`.
+- **The BFF signs in to the panel as `teamgondal-web`.** That account has the Write role. The panel has no write API, so the BFF uses the same form posts as the panel's own buttons; see `apps/bff/src/sources/acPanel.ts`. The page and its buttons are in `apps/web/src/app/race-control`; they call the BFF's private `/v1/race-control/*` routes.
 
 ## Adding or changing a mode
 
@@ -36,7 +36,7 @@ teamgondal.com, without opening the AssettoHosting panel.
    ```
 
    Add `--dry` to see what would change first.
-4. If a mode uses a mod, add its creator and a download link in `apps/web/src/lib/acContent.ts` so `/races` can show it.
+4. If a mode uses a mod, add its creator and a download link to the content store (`PUT /api/content/mods` with the admin key, folder name as the key) so `/races` can show it.
    - Link only to free mods or to the creator's own page.
    - Never re-host paid mods.
 
@@ -56,7 +56,7 @@ Our own Salt Lake City track (`geosetto_slc_blockout`) downloads from the `slc` 
 
 | Variable | Where | What |
 |---|---|---|
-| `AC_PANEL_USER`, `AC_PANEL_PASSWORD` | Railway `web`, `tools/ac/.env` | The panel account with the Write role. |
+| `AC_PANEL_USER`, `AC_PANEL_PASSWORD` | Railway `bff`, `tools/ac/.env` | The panel account with the Write role. |
 | `AC_SCHEDULE_TZ` | Railway `web` | The time zone for schedule days and times. |
 | `AC_CONTENT_DIR` | `tools/ac/.env` | Your local `assettocorsa\content` folder, for uploads. |
 

@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
-import type { LiveEvent, LiveFeed, LivePlayer, LiveState } from "@/lib/liveTiming";
+import type { LiveEvent, LiveFeed, LivePlayer, LiveState } from "@tg/contracts";
 
 const POLL_MS = 1000;
 

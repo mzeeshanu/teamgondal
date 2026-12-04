@@ -1,7 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using TeamGondal.Api.Common;
 using TeamGondal.Api.Data;
-using TeamGondal.Api.Endpoints;
+using TeamGondal.Api.Modules.Racing;
 
 namespace TeamGondal.Api.Tests;
 

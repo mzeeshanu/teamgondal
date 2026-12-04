@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { SectionPage } from "@/components/SectionPage";
-import { LapBoard } from "@/components/LapBoard";
-import { acServer } from "@/lib/acServer";
-import { publicStats } from "@/lib/races";
+import { Unavailable } from "@/components/Unavailable";
+import { bff } from "@/data/bff";
+import { Leaderboard } from "@/sections/Leaderboard";
 
 export const metadata: Metadata = {
   title: "Leaderboard",
@@ -11,49 +9,7 @@ export const metadata: Metadata = {
 };
 export const revalidate = 60;
 
-export default async function LeaderboardPage() {
-  const stats = await publicStats();
-
-  return (
-    <SectionPage
-      tab="gondal"
-      section="leaderboard"
-      title="Leader"
-      accent="board"
-      lede="All-time fastest clean laps on our server, by track. Laps with a cut don't count."
-      action={
-        <a
-            href={acServer.joinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-md bg-racing px-5 py-3 font-bold text-ink hover:bg-yellow-300"
-          >
-            Set a lap time
-          </a>
-      }
-    >
-
-      {stats === null ? (
-        <p className="rounded-xl border border-dashed border-line p-8 text-muted">The leaderboard is offline right now. Check back soon.</p>
-      ) : (
-        <>
-          {stats.records.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line p-8 text-muted">
-              No laps on the board yet. Be the first:{" "}
-              <a href={acServer.joinUrl} target="_blank" rel="noopener noreferrer" className="text-racing hover:underline">
-                join the server
-              </a>{" "}
-              and set a clean lap, or see what&apos;s on in{" "}
-              <Link href="/races" className="text-racing hover:underline">
-                Races
-              </Link>
-              .
-            </p>
-          ) : (
-            <LapBoard records={stats.records} />
-          )}
-        </>
-      )}
-    </SectionPage>
-  );
+export default async function Page() {
+  const page = await bff.page("leaderboard", "gondal");
+  return page ? <Leaderboard page={page} /> : <Unavailable />;
 }
