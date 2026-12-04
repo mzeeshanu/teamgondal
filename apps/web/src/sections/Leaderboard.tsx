@@ -16,7 +16,7 @@ export function Leaderboard({ page }: { page: LeaderboardPage }) {
       accent="board"
       lede={`All-time fastest clean laps on ${where} server, by track. Laps with a cut don't count.`}
       action={
-        <a href={brand.joinUrl} target="_blank" rel="noopener noreferrer" className="rounded-md bg-racing px-5 py-3 font-bold text-ink hover:bg-yellow-300">
+        <a href={brand.joinUrl} target="_blank" rel="noopener noreferrer" className="rounded-md bg-racing px-5 py-3 font-bold text-ink hover:brightness-110">
           Set a lap time
         </a>
       }

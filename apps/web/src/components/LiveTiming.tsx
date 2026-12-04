@@ -132,7 +132,7 @@ export function LiveTiming({ joinUrl }: { joinUrl: string }) {
                 href={joinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md bg-racing px-5 py-2.5 font-bold text-ink hover:bg-yellow-300"
+                className="rounded-md bg-racing px-5 py-2.5 font-bold text-ink hover:brightness-110"
               >
                 Join in Content Manager
               </a>

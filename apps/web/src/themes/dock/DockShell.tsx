@@ -7,7 +7,7 @@ import { SectionIcon, TabMark, TabSwitch, Tools, useNav } from "../shared";
 
 /**
  * Steering dock: a slim top bar for the brands and tools, and a steering wheel dock at the bottom.
- * Shift lights fill with drivers on the server, the centre LCD is Live, and the other four sections
+ * Shift lights fill with drivers on the server, the centre LCD is Drive (live timing), and the other four sections
  * sit either side like wheel buttons. On phones the dock spans the bottom edge.
  */
 export function DockShell({ shell }: { shell: ShellModel }) {
@@ -87,7 +87,7 @@ function Lcd({ section, live, current }: { section: NavSection; live: LiveSummar
     <Link
       href={section.href}
       aria-current={current ? "page" : undefined}
-      aria-label={live ? `Live: ${live.players} of ${live.maxPlayers} drivers on ${live.track}` : "Live: server is off"}
+      aria-label={live ? `${section.label}: ${live.players} of ${live.maxPlayers} drivers on ${live.track}` : `${section.label}: server is off`}
       className="flex items-center justify-center px-1 py-2 sm:px-3"
     >
       <span
@@ -98,7 +98,7 @@ function Lcd({ section, live, current }: { section: NavSection; live: LiveSummar
         <span className={`text-base leading-tight font-bold tabular-nums sm:text-lg ${live ? "text-racing" : "text-muted"}`}>
           {live ? `${live.players}/${live.maxPlayers}` : "OFF"}
         </span>
-        <span className="text-[9px] tracking-[0.2em] text-muted uppercase">Live</span>
+        <span className="text-[9px] tracking-[0.2em] text-muted uppercase">{section.label}</span>
       </span>
     </Link>
   );

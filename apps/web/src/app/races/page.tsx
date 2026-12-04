@@ -3,7 +3,7 @@ import { bff } from "@/data/bff";
 import { Races } from "@/sections/Races";
 
 export const metadata: Metadata = {
-  title: "Races",
+  title: "Schedule",
   description:
     "What runs on the Team Gondal Assetto Corsa server this week, the cars and tracks you need for each race, and the event calendar.",
 };

@@ -4,13 +4,15 @@ import { ApexG } from "@/components/ApexG";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/site";
 import { DockShell } from "./dock/DockShell";
+import { GameShell } from "./game/GameShell";
+import { Stage, StartOn } from "./Stage";
 import { ThemeDialog } from "./ThemeDialog";
 import { ThemeIntro } from "./ThemeIntro";
 import { TowerShell } from "./tower/TowerShell";
 
 /**
- * The site frame. Both themes are rendered and CSS shows the one html[data-theme] picks (Auto:
- * tower on wide screens, dock below 1024px), so pages stay static and nothing flashes.
+ * The site frame. Every theme's frame is rendered and CSS shows the one html[data-frame] picks (Auto:
+ * the game menu on wide screens, the dock below 1024px), so pages stay static and nothing flashes.
  */
 export function Frame({ shell, children }: { shell: ShellModel | null; children: React.ReactNode }) {
   if (!shell) {
@@ -28,14 +30,18 @@ export function Frame({ shell, children }: { shell: ShellModel | null; children:
   }
   return (
     <>
+      <GameShell shell={shell} />
       <TowerShell shell={shell} />
       <DockShell shell={shell} />
       <div className="frame-main">
-        <main>{children}</main>
+        <main>
+          <Stage>{children}</Stage>
+        </main>
         <SiteFooter shell={shell} />
       </div>
       <ThemeDialog />
       <ThemeIntro />
+      <StartOn />
     </>
   );
 }

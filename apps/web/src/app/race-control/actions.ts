@@ -8,30 +8,35 @@ import { bff } from "@/data/bff";
 // Anyone who can open /race-control can use these. They go to the BFF over the private network;
 // the BFF holds the panel login and clears its race caches after every change.
 
-function done(result: ActionResult): never {
+const TABS = ["now", "modes", "setup"];
+
+/** Back to race control on the tab the form was on, with the result. */
+function done(result: ActionResult, form?: FormData): never {
   revalidatePath("/races");
   revalidatePath("/");
-  redirect(`/race-control?${result.ok ? "ok" : "error"}=${encodeURIComponent(result.message)}`);
+  const tab = String(form?.get("tab") ?? "");
+  const on = TABS.includes(tab) ? `tab=${tab}&` : "";
+  redirect(`/race-control?${on}${result.ok ? "ok" : "error"}=${encodeURIComponent(result.message)}`);
 }
 
 const ref = (form: FormData) => ({ id: String(form.get("id") ?? ""), name: String(form.get("name") ?? "the race") });
 
 export async function startNow(form: FormData) {
-  done(await bff.action("/v1/race-control/start", ref(form)));
+  done(await bff.action("/v1/race-control/start", ref(form)), form);
 }
 
-export async function backToSchedule() {
-  done(await bff.action("/v1/race-control/back-to-schedule"));
+export async function backToSchedule(form: FormData) {
+  done(await bff.action("/v1/race-control/back-to-schedule"), form);
 }
 
 export async function saveSchedule(form: FormData) {
   const picked = form.getAll("days").map(String);
   const chosen = days.filter((d) => picked.includes(d)) as Day[];
-  done(await bff.action("/v1/race-control/schedule", { ...ref(form), days: chosen, time: String(form.get("time") ?? "") }));
+  done(await bff.action("/v1/race-control/schedule", { ...ref(form), days: chosen, time: String(form.get("time") ?? "") }), form);
 }
 
 export async function unschedule(form: FormData) {
-  done(await bff.action("/v1/race-control/unschedule", ref(form)));
+  done(await bff.action("/v1/race-control/unschedule", ref(form)), form);
 }
 
 const num = (form: FormData, key: string) => Math.round(Number(form.get(key) || 0));
@@ -50,5 +55,5 @@ export async function setUpRace(form: FormData) {
     raceIn: form.get("raceIn") === "Time" ? "Time" : "Laps",
     timeOfDay: String(form.get("timeOfDay") ?? "14:00"),
   };
-  done(await bff.action("/v1/race-control/setup", { setup, start: form.get("intent") === "start" }));
+  done(await bff.action("/v1/race-control/setup", { setup, start: form.get("intent") === "start" }), form);
 }

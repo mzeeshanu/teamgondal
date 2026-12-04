@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ShellModel } from "@tg/contracts";
 import { tabHome } from "@tg/contracts/routes";
+import { arrange, usePrefs } from "../prefs";
 import { LiveDot, SectionIcon, TabMark, TabSwitch, Tools, useNav } from "../shared";
 
 /**
@@ -65,6 +66,7 @@ export function TowerShell({ shell }: { shell: ShellModel }) {
 
 function Rail({ shell, view }: { shell: ShellModel; view: ReturnType<typeof useNav> }) {
   const { nav, tab, path, active, isHome } = view;
+  const prefs = usePrefs();
   const row = "grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 border-l-[3px] py-2.5 pr-4 pl-[calc(1rem-3px)]";
   return (
     <>
@@ -104,7 +106,7 @@ function Rail({ shell, view }: { shell: ShellModel; view: ReturnType<typeof useN
               <span />
             </Link>
           </li>
-          {nav.sections.map((s, i) => {
+          {arrange(nav.sections, prefs).map((s, i) => {
             const current = active === s.key;
             return (
               <li key={s.key}>
@@ -141,7 +143,7 @@ function Rail({ shell, view }: { shell: ShellModel; view: ReturnType<typeof useN
             href={nav.brand.joinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 block rounded-md bg-racing py-2 text-center text-sm font-bold text-ink hover:bg-yellow-300"
+            className="mt-3 block rounded-md bg-racing py-2 text-center text-sm font-bold text-ink hover:brightness-110"
           >
             Join the race
           </a>

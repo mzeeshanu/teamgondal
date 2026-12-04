@@ -5,6 +5,7 @@ export function ThemePreview({ id, className = "" }: { id: ThemeId; className?: 
   return (
     <svg viewBox="0 0 160 100" className={className} aria-hidden="true">
       <rect width="160" height="100" rx="6" fill="#0c0d0f" />
+      {id === "game" && <Game />}
       {id === "tower" && <Tower />}
       {id === "dock" && <Dock />}
       {id === "auto" && (
@@ -16,7 +17,7 @@ export function ThemePreview({ id, className = "" }: { id: ThemeId; className?: 
             <polygon points="100,0 160,0 160,100 60,100" />
           </clipPath>
           <g clipPath="url(#auto-l)">
-            <Tower />
+            <Game />
           </g>
           <g clipPath="url(#auto-r)">
             <Dock />
@@ -35,6 +36,24 @@ function Content({ x, y, w }: { x: number; y: number; w: number }) {
       <rect x={x} y={y + 28} width={w * 0.48} height="16" rx="2" fill="#15171b" />
       <rect x={x + w * 0.52} y={y + 28} width={w * 0.48} height="16" rx="2" fill="#15171b" />
       <rect x={x} y={y + 50} width={w} height="10" rx="2" fill="#15171b" />
+    </>
+  );
+}
+
+function Game() {
+  return (
+    <>
+      <rect width="160" height="100" fill="#1d2026" />
+      <rect width="70" height="100" fill="#0c0d0f" opacity=".85" />
+      <path d="M90 92 Q120 40 160 34" stroke="#2a2d33" strokeWidth="7" fill="none" />
+      <rect x="8" y="22" width="5" height="9" rx="1" fill="#ffd100" />
+      <rect x="16" y="23" width="40" height="7" rx="1.5" fill="#f3f0e8" />
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x="12" y={36 + i * 11} width={34 - i * 4} height="6" rx="1.5" fill="#f3f0e8" opacity=".35" />
+      ))}
+      <rect x="96" y="56" width="56" height="30" rx="4" fill="#15171b" stroke="#2a2d33" />
+      <rect x="102" y="62" width="30" height="5" rx="1" fill="#f3f0e8" opacity=".8" />
+      <rect x="102" y="74" width="20" height="7" rx="1.5" fill="#ffd100" />
     </>
   );
 }

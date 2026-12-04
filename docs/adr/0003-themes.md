@@ -15,6 +15,12 @@ The top menu sat far from the content. Two concepts tested well: a **timing towe
 * Choosing: a first-visit card, a theme dialog in both frames (live preview, Save/Cancel), and `/settings`.
 * Saved in localStorage plus a `tg-theme` cookie; saved on the profile once accounts exist.
 
+## Update 2026-12-04: game menu and personal settings
+
+* A third frame, the **game menu**: the track is a world behind every page that never reloads, and pages slide in front of it. It is now what Auto shows from 1024 px up; the dock still serves phones.
+* `html[data-frame]` names the frame actually shown, so CSS no longer repeats the Auto media query.
+* `/settings` also stores menu order, hidden sections, accent colour (it overrides `--color-racing`), motion (Full, Calm, Off) and the tab to start on, in localStorage until accounts exist.
+
 ## Consequences
 
 * Each page carries both frames' markup (small: two navs).

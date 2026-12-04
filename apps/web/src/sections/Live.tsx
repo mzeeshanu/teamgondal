@@ -10,15 +10,15 @@ export function Live({ page }: { page: LivePage }) {
     <SectionPage
       brand={brand}
       section="live"
-      title={tab === "gondal" ? "Live " : "Live"}
-      accent={tab === "gondal" ? "timing" : undefined}
+      title="Dri"
+      accent="ve"
       lede={
         tab === "gondal"
           ? "Positions, lap times and the track map from our server, updated every few seconds."
           : "Read from their server as it is now. The setup changes often, so install what's listed before you join."
       }
       action={
-        <a href={brand.joinUrl} target="_blank" rel="noopener noreferrer" className="rounded-md bg-racing px-5 py-3 font-bold text-ink hover:bg-yellow-300">
+        <a href={brand.joinUrl} target="_blank" rel="noopener noreferrer" className="rounded-md bg-racing px-5 py-3 font-bold text-ink hover:brightness-110">
           Join in Content Manager
         </a>
       }

@@ -9,7 +9,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         Back <span className="text-racing">shortly</span>
       </h1>
       <p className="mt-4 max-w-xl text-muted">This page can&apos;t load its data right now. Try again in a moment.</p>
-      <button onClick={reset} className="mt-6 rounded-md bg-racing px-5 py-3 font-bold text-ink hover:bg-yellow-300">
+      <button onClick={reset} className="mt-6 rounded-md bg-racing px-5 py-3 font-bold text-ink hover:brightness-110">
         Try again
       </button>
     </div>

@@ -48,7 +48,7 @@ export function HomeHero({ page }: { page: HubPage }) {
               href={tab === "gondal" ? "/discord" : brand.discordUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md bg-racing px-6 py-3 font-bold text-ink hover:bg-yellow-300"
+              className="inline-flex items-center gap-2 rounded-md bg-racing px-6 py-3 font-bold text-ink hover:brightness-110"
             >
               <PlatformIcon name="discord" /> Join the Discord
             </a>

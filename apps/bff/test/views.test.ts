@@ -58,8 +58,8 @@ describe("view models", () => {
   it("shell matches the contract, with every section in menu order", async () => {
     const vm = ShellModel.parse(await shell("https://teamgondal.test"));
     expect(vm.tabs.gondal.sections.map((s) => s.key)).toEqual(sectionKeys);
-    expect(vm.tabs.elite.sections[0].href).toBe("/elite/leaderboard");
-    expect(vm.tabs.gondal.sections[0].figure).toBe("2:16.318");
+    expect(vm.tabs.elite.sections[0].href).toBe("/elite/live");
+    expect(vm.tabs.gondal.sections.find((s) => s.key === "leaderboard")?.figure).toBe("2:16.318");
     expect(vm.tabs.elite.raceControl.enabled).toBe(false);
     expect(vm.site.socials.map((s) => s.platform)).toEqual(["youtube"]); // unknown platforms dropped
   });

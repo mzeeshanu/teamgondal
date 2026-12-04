@@ -15,7 +15,8 @@ export function Races({ page }: { page: RacesPage }) {
     <SectionPage
       brand={brand}
       section="races"
-      title="Races"
+      title="Sched"
+      accent="ule"
       lede={
         tab === "gondal"
           ? "The server switches race modes by itself on schedule. Race nights get called on Discord. Install the cars and tracks for a mode before you join, or Content Manager will say content is missing."

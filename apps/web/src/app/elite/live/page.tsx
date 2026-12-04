@@ -3,7 +3,7 @@ import { bff } from "@/data/bff";
 import { Live } from "@/sections/Live";
 
 export const metadata: Metadata = {
-  title: "Live · Elite Automotive Club",
+  title: "Drive · Elite Automotive Club",
   description: "What's on Elite Automotive Club's Assetto Corsa server right now, who's driving, and what to install.",
 };
 

@@ -3,6 +3,7 @@ import { Ticker } from "@/components/CommunityBlocks";
 import { HomeHero } from "@/components/HomeHero";
 import { HubTiles, OtherTabStrip } from "@/components/Hub";
 import { bff } from "@/data/bff";
+import { GameHome } from "@/themes/game/GameHome";
 
 export const metadata: Metadata = {
   title: "Elite Automotive Club",
@@ -12,13 +13,16 @@ export const metadata: Metadata = {
 
 export default async function EliteHome() {
   // He changes the setup by hand: read it often.
-  const page = await bff.page("hub", "elite", 15);
+  const [page, shell] = await Promise.all([bff.page("hub", "elite", 15), bff.shell()]);
   return (
     <>
-      <HomeHero page={page} />
-      <Ticker items={page.ticker} />
-      <HubTiles page={page} />
-      <OtherTabStrip other={page.other} />
+      <GameHome page={page} nav={shell.tabs.elite} />
+      <div className="not-game">
+        <HomeHero page={page} />
+        <Ticker items={page.ticker} />
+        <HubTiles page={page} />
+        <OtherTabStrip other={page.other} />
+      </div>
     </>
   );
 }

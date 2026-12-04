@@ -28,7 +28,7 @@ export function ContentDownloads({ items, askUrl }: { items: ContentItem[]; askU
                   href={src.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md bg-racing px-3 py-1 text-xs font-bold text-ink hover:bg-yellow-300"
+                  className="rounded-md bg-racing px-3 py-1 text-xs font-bold text-ink hover:brightness-110"
                 >
                   Download
                 </a>

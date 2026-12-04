@@ -4,10 +4,10 @@ import type { ThemeId } from "@tg/contracts/themes";
 import { ThemePreview } from "./Previews";
 import { themeOptions } from "./theme";
 
-/** The three themes as cards to choose from. Used by the dialog and the settings page. */
+/** The themes as cards to choose from. Used by the dialog and the settings page. */
 export function ThemeChoices({ value, onChange, name }: { value: ThemeId; onChange: (id: ThemeId) => void; name: string }) {
   return (
-    <div role="radiogroup" aria-label="Theme" className="grid gap-3 sm:grid-cols-3">
+    <div role="radiogroup" aria-label="Theme" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {themeOptions.map((o) => {
         const on = o.id === value;
         return (

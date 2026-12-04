@@ -154,7 +154,7 @@ function FriendAbout({ page }: { page: AboutPage }) {
           </a>
         ))}
         {brand.ownSite && (
-          <a href={brand.ownSite} target="_blank" rel="noopener noreferrer" className="rounded-md bg-racing px-5 py-3 font-bold text-ink hover:bg-yellow-300">
+          <a href={brand.ownSite} target="_blank" rel="noopener noreferrer" className="rounded-md bg-racing px-5 py-3 font-bold text-ink hover:brightness-110">
             Their website →
           </a>
         )}

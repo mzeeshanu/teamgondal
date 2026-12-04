@@ -5,10 +5,12 @@
 export const tabs = ["gondal", "elite"] as const;
 export type Tab = (typeof tabs)[number];
 
+// Drive first: most visitors arrive from a race call on Discord and want to get on the server.
+// Labels differ from the keys (and paths) on purpose: /live reads "Drive", /races reads "Schedule".
 export const sections = [
+  { key: "live", label: "Drive" },
+  { key: "races", label: "Schedule" },
   { key: "leaderboard", label: "Leaderboard" },
-  { key: "races", label: "Races" },
-  { key: "live", label: "Live" },
   { key: "drivers", label: "Drivers" },
   { key: "about", label: "About" },
 ] as const;

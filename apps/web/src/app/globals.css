@@ -86,30 +86,20 @@ body {
 }
 
 /* ---- Themes ----
-   Both frames are in every page; html[data-theme] picks which one shows (set before paint by
-   ThemeScript). Auto: the timing tower from 1024px up, the steering dock below. */
-html[data-theme="tower"] .only-dock,
-html[data-theme="dock"] .only-tower {
+   Every frame is in every page; html[data-frame] picks the one that shows. ThemeScript sets it before
+   paint from the saved theme (Auto: the game menu from 1024px up, the steering dock below). */
+html:not([data-frame="tower"]) .only-tower,
+html:not([data-frame="dock"]) .only-dock,
+html:not([data-frame="game"]) .only-game,
+html[data-frame="game"] .not-game {
   display: none !important;
 }
 @media (min-width: 1024px) {
-  html:not([data-theme="tower"]):not([data-theme="dock"]) .only-dock {
-    display: none !important;
-  }
-  html[data-theme="tower"],
-  html:not([data-theme="tower"]):not([data-theme="dock"]) {
+  html[data-frame="tower"] {
     --rail-space: 280px;
   }
 }
-@media (max-width: 1023.98px) {
-  html:not([data-theme="tower"]):not([data-theme="dock"]) .only-tower {
-    display: none !important;
-  }
-  html:not([data-theme="tower"]):not([data-theme="dock"]) {
-    --dock-space: 6.5rem;
-  }
-}
-html[data-theme="dock"] {
+html[data-frame="dock"] {
   --dock-space: 6.5rem;
 }
 .frame-main {
@@ -118,4 +108,199 @@ html[data-theme="dock"] {
 }
 .theme-intro {
   bottom: calc(var(--dock-space, 0px) + 1rem);
+}
+
+/* ---- Motion ----
+   Settings › Motion. Calm stops the world moving; Off stops everything. With no choice made, the
+   system's reduced-motion setting counts as Calm. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion="off"] {
+  scroll-behavior: auto;
+}
+
+/* ---- Game menu ----
+   The world (track, streaks, the section's name in outline) is fixed behind everything and never
+   unmounts; it only moves. The menu, the preview card and the page panel change in front of it. */
+html[data-frame="game"] body {
+  background: transparent;
+}
+html[data-frame="game"] .frame-main {
+  position: relative;
+  z-index: 10;
+  padding: 5.5rem 1rem 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-frame="game"] .frame-main {
+    padding: 6rem 2.5rem 4.5rem 19.5rem;
+  }
+}
+html[data-frame="game"] .stage {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-left: 4px solid var(--color-racing);
+  border-radius: 1rem;
+  background: rgba(15, 16, 19, 0.88);
+  backdrop-filter: blur(16px);
+  animation: stage-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+html[data-frame="game"] .frame-main:has(.game-home) {
+  padding: 0;
+}
+html[data-frame="game"] .frame-main:has(.game-home) .stage {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  animation: none;
+}
+html[data-frame="game"] .frame-main:has(.game-home) > footer {
+  display: none;
+}
+html[data-frame="game"] .frame-main > footer {
+  margin-top: 1.5rem;
+  border-radius: 1rem;
+  background: rgba(12, 13, 15, 0.8);
+}
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+}
+
+.world-bg {
+  position: absolute;
+  inset: -8%;
+  background-size: cover;
+  background-position: center;
+  transition:
+    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.7s ease,
+    opacity 0.9s ease;
+}
+.world-drift {
+  position: absolute;
+  inset: 0;
+  animation: world-drift 24s ease-in-out infinite alternate;
+}
+@keyframes world-drift {
+  to {
+    transform: scale(1.05) translate(-1%, -1%);
+  }
+}
+.world-streak {
+  position: absolute;
+  height: 2px;
+  width: 26rem;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-racing) 60%, transparent), transparent);
+  animation: world-streak 3.4s linear infinite;
+  opacity: 0;
+}
+@keyframes world-streak {
+  0% {
+    transform: translateX(-30rem);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(110vw);
+    opacity: 0;
+  }
+}
+.world-ghost {
+  position: absolute;
+  left: 32vw;
+  bottom: 6vh;
+  font-size: clamp(6rem, 14vw, 16rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(243, 240, 232, 0.08);
+  opacity: 0;
+  transform: translateX(6rem);
+  transition:
+    opacity 0.6s ease,
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.world-ghost[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+html[data-motion="calm"] .world-drift,
+html[data-motion="calm"] .world-streak {
+  animation: none;
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) .world-drift,
+  html:not([data-motion]) .world-streak {
+    animation: none;
+    display: none;
+  }
+}
+
+/* The big menu on the home screen and the small one beside a page. */
+.game-item {
+  transition:
+    color 0.25s ease,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.game-item::before {
+  content: "";
+  position: absolute;
+  left: -1.5rem;
+  top: 50%;
+  width: 6px;
+  height: 0;
+  background: var(--color-racing);
+  transform: translateY(-50%);
+  transition: height 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.game-item[data-on="true"]::before {
+  height: 64%;
+}
+.game-in {
+  animation: game-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes game-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4rem);
+  }
+}
+.game-card {
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.game-card[data-on="false"] {
+  opacity: 0;
+  transform: translateY(1.75rem);
+  pointer-events: none;
+}
+.keycap {
+  display: inline-flex;
+  min-width: 1.75rem;
+  height: 1.625rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.4rem;
+  border: 1px solid rgba(243, 240, 232, 0.35);
+  border-bottom-width: 3px;
+  border-radius: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-cream);
+}
+html[data-frame="game"] .theme-intro {
+  bottom: 4rem;
 }

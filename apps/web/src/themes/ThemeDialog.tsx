@@ -65,7 +65,7 @@ export function ThemeDialog() {
           <button type="button" onClick={cancel} className="rounded-md border border-line px-5 py-2.5 text-sm font-bold hover:border-cream">
             Cancel
           </button>
-          <button type="button" onClick={save} className="rounded-md bg-racing px-5 py-2.5 text-sm font-bold text-ink hover:bg-yellow-300">
+          <button type="button" onClick={save} className="rounded-md bg-racing px-5 py-2.5 text-sm font-bold text-ink hover:brightness-110">
             Save
           </button>
         </div>

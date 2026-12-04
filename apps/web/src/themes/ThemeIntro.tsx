@@ -5,7 +5,7 @@ import type { ThemeId } from "@tg/contracts/themes";
 import { ThemePreview } from "./Previews";
 import { INTRO_KEY, openThemeDialog, savedTheme, saveTheme } from "./theme";
 
-/** A small card on a first visit: try the timing tower or the steering dock. Shown once. */
+/** A small card on a first visit: try the game menu, timing tower or steering dock. Shown once. */
 export function ThemeIntro() {
   const [show, setShow] = useState(false);
 
@@ -36,14 +36,14 @@ export function ThemeIntro() {
           <p className="font-display text-base font-black">
             Pick your <span className="text-racing">cockpit</span>
           </p>
-          <p className="mt-0.5 text-xs text-muted">Two ways to get around. Change it any time from the theme button.</p>
+          <p className="mt-0.5 text-xs text-muted">Three ways to get around. Change it any time in Settings.</p>
         </div>
         <button type="button" onClick={() => done()} aria-label="Close" className="-mt-1 -mr-1 rounded p-1 text-muted hover:text-cream">
           ✕
         </button>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {(["tower", "dock"] as const).map((id) => (
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {(["game", "tower", "dock"] as const).map((id) => (
           <button
             key={id}
             type="button"
@@ -51,7 +51,7 @@ export function ThemeIntro() {
             className="rounded-lg border border-line bg-ink p-2 text-left hover:border-racing"
           >
             <ThemePreview id={id} className="w-full rounded" />
-            <span className="mt-1.5 block font-mono text-[10px] font-bold tracking-widest uppercase">{id === "tower" ? "Timing tower" : "Steering dock"}</span>
+            <span className="mt-1.5 block font-mono text-[10px] font-bold tracking-widest uppercase">{id === "game" ? "Game menu" : id === "tower" ? "Timing tower" : "Steering dock"}</span>
           </button>
         ))}
       </div>

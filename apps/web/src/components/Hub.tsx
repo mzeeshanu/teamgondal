@@ -34,6 +34,26 @@ export function HubTiles({ page }: { page: HubPage }) {
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Tile k="live" href={href("live")} note="On the server now" open="Live timing" className="md:col-span-2">
+          <div className="flex items-center gap-4">
+            <svg width="96" height="78" viewBox="0 0 110 90" aria-hidden="true" className="shrink-0">
+              <path d="M14 60 C 6 30, 30 8, 52 14 S 92 10, 98 34 S 80 82, 56 74 S 22 84, 14 60 Z" fill="none" stroke="var(--color-line)" strokeWidth="6" />
+              <path d="M14 60 C 6 30, 30 8, 52 14" fill="none" stroke="var(--color-racing)" strokeWidth="3" />
+            </svg>
+            <div className="min-w-0">
+              <p className="font-display text-4xl font-black">
+                {live ? live.players : "—"}
+                {live && <span className="text-xl text-muted"> / {live.maxPlayers}</span>}
+              </p>
+              <p className="mt-1 truncate text-sm text-muted">{live ? `on track · ${live.track}` : "Server is off"}</p>
+            </div>
+          </div>
+        </Tile>
+
+        <Tile k="races" href={href("races")} open={t.races}>
+          <Rows rows={races} />
+        </Tile>
+
         <Tile k="leaderboard" href={href("leaderboard")} note="All time, clean laps" open="Open leaderboard" className="md:col-span-2">
           {records && records.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -64,26 +84,6 @@ export function HubTiles({ page }: { page: HubPage }) {
           )}
         </Tile>
 
-        <Tile k="races" href={href("races")} open={t.races}>
-          <Rows rows={races} />
-        </Tile>
-
-        <Tile k="live" href={href("live")} open="Live timing">
-          <div className="flex items-center gap-4">
-            <svg width="96" height="78" viewBox="0 0 110 90" aria-hidden="true" className="shrink-0">
-              <path d="M14 60 C 6 30, 30 8, 52 14 S 92 10, 98 34 S 80 82, 56 74 S 22 84, 14 60 Z" fill="none" stroke="var(--color-line)" strokeWidth="6" />
-              <path d="M14 60 C 6 30, 30 8, 52 14" fill="none" stroke="var(--color-racing)" strokeWidth="3" />
-            </svg>
-            <div className="min-w-0">
-              <p className="font-display text-4xl font-black">
-                {live ? live.players : "—"}
-                {live && <span className="text-xl text-muted"> / {live.maxPlayers}</span>}
-              </p>
-              <p className="mt-1 truncate text-sm text-muted">{live ? `on track · ${live.track}` : "Server is off"}</p>
-            </div>
-          </div>
-        </Tile>
-
         <Tile k="drivers" href={href("drivers")} note="Most time driven" open="All drivers">
           {drivers && drivers.length > 0 ? (
             <Rows rows={drivers.slice(0, 3).map((d) => ({ label: d.name, value: `${hours(d.driving)} driven` }))} strong="label" />
@@ -92,7 +92,7 @@ export function HubTiles({ page }: { page: HubPage }) {
           )}
         </Tile>
 
-        <Tile k="about" href={href("about")} open={t.about}>
+        <Tile k="about" href={href("about")} open={t.about} className="lg:col-span-3">
           <div className="flex">
             {avatars.map((a, i) => (
               <img

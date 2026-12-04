@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageHeading } from "@/components/Headings";
 import { days, type RaceControlPage as Model } from "@tg/contracts";
@@ -11,24 +12,64 @@ export const dynamic = "force-dynamic";
 
 const DAY_LABEL: Record<string, string> = { MO: "Mon", TU: "Tue", WE: "Wed", TH: "Thu", FR: "Fri", SA: "Sat", SU: "Sun" };
 
-export default async function RaceControlPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; from?: string }> }) {
-  const { ok, error, from } = await searchParams;
+const TABS = [
+  { id: "now", label: "Now" },
+  { id: "modes", label: "Race modes" },
+  { id: "setup", label: "Set up a race" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
+export default async function RaceControlPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string; from?: string; tab?: string }>;
+}) {
+  const { ok, error, from: rawFrom, tab: rawTab } = await searchParams;
+  const from = rawFrom && /^[0-9a-f-]{36}$/.test(rawFrom) ? rawFrom : undefined;
+  const tab: TabId = TABS.find((t) => t.id === rawTab)?.id ?? (from ? "setup" : "now");
 
   return (
     <div className="px-4 md:px-8 xl:px-12 py-12">
-      <PageHeading kicker="Assetto Corsa server" title="Race" accent="control" />
+      {/* Everyone can open it until sign-in exists; then only admins will see it. */}
+      <PageHeading kicker="Admin · shown to everyone for now" title="Race" accent="control" />
 
-      {ok && <p className="mb-6 rounded-lg border border-green-600/50 bg-green-950/40 p-4 text-green-300">{ok}</p>}
-      {error && <p className="mb-6 rounded-lg border border-red-600/50 bg-red-950/40 p-4 text-red-300">{error}</p>}
+      <nav aria-label="Race control" className="mb-8 flex gap-1 overflow-x-auto border-b border-line">
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={`/race-control?tab=${t.id}`}
+            aria-current={t.id === tab ? "page" : undefined}
+            className={`-mb-px inline-flex h-12 shrink-0 items-center border-b-[3px] px-4 text-sm font-extrabold tracking-wider uppercase transition ${
+              t.id === tab ? "border-racing text-cream" : "border-transparent text-muted hover:text-cream"
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
 
-      <Control from={from && /^[0-9a-f-]{36}$/.test(from) ? from : undefined} />
+      {ok && (
+        <p role="status" className="mb-6 rounded-lg border border-green-600/50 bg-green-950/40 p-4 text-green-300">
+          {ok}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mb-6 rounded-lg border border-red-600/50 bg-red-950/40 p-4 text-red-300">
+          {error}
+        </p>
+      )}
+
+      <Control from={from} tab={tab} />
     </div>
   );
 }
 
+/** Tells an action which tab to come back to. */
+const Back = ({ tab }: { tab: TabId }) => <input type="hidden" name="tab" value={tab} />;
+
 type Ready = Extract<Model, { state: "ready" }>;
 
-async function Control({ from }: { from?: string }) {
+async function Control({ from, tab }: { from?: string; tab: TabId }) {
   let model: Model | null;
   try {
     model = await bff.raceControl(from);
@@ -49,6 +90,8 @@ async function Control({ from }: { from?: string }) {
 
   return (
     <div className="space-y-10">
+      {tab === "now" && (
+        <>
       <section className="grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-line bg-panel p-6">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">On the server now</p>
@@ -64,10 +107,11 @@ async function Control({ from }: { from?: string }) {
           <p className="font-display mt-1 text-2xl font-extrabold">{planned?.name ?? "Nothing scheduled"}</p>
           {offSchedule ? (
             <form action={backToSchedule} className="mt-3">
+              <Back tab="now" />
               <ConfirmButton
                 confirm={restartWarning(planned.name)}
                 pending="Switching…"
-                className="rounded-md bg-racing px-4 py-2 text-sm font-bold text-ink hover:bg-yellow-300 disabled:opacity-60"
+                className="rounded-md bg-racing px-4 py-2 text-sm font-bold text-ink hover:brightness-110 disabled:opacity-60"
               >
                 Back to schedule
               </ConfirmButton>
@@ -78,8 +122,26 @@ async function Control({ from }: { from?: string }) {
         </div>
       </section>
 
-      <RaceSetupForm model={model} fromName={races.find((r) => r.id === from)?.name} warning={restartWarning("this race")} />
-
+      <section>
+        <h2 className="font-display text-2xl font-extrabold">Next 7 days</h2>
+        {ahead.length === 0 ? (
+          <p className="mt-2 text-muted">Nothing scheduled. Pick days under Race modes.</p>
+        ) : (
+          <ol className="mt-4 divide-y divide-line rounded-xl border border-line bg-panel">
+            {ahead.map((s) => (
+              <li key={`${s.raceId}-${s.at}`} className="flex items-center justify-between gap-4 px-5 py-3">
+                <span className="font-semibold">{s.name}</span>
+                <time dateTime={s.at} className="text-sm text-muted">
+                  {startTime(s.at, zone)}
+                </time>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+        </>
+      )}
+      {tab === "modes" && (
       <section>
         <h2 className="font-display text-2xl font-extrabold">Race modes</h2>
         <p className="mt-1 text-sm text-muted">
@@ -97,12 +159,13 @@ async function Control({ from }: { from?: string }) {
                   <span className="shrink-0 rounded-full bg-racing px-3 py-1 text-xs font-bold uppercase text-ink">On now</span>
                 ) : (
                   <form action={startNow} className="shrink-0">
+                    <Back tab="now" />
                     <input type="hidden" name="id" value={race.id} />
                     <input type="hidden" name="name" value={race.name} />
                     <ConfirmButton
                       confirm={restartWarning(race.name)}
                       pending="Starting…"
-                      className="rounded-md bg-racing px-4 py-2 text-sm font-bold text-ink hover:bg-yellow-300 disabled:opacity-60"
+                      className="rounded-md bg-racing px-4 py-2 text-sm font-bold text-ink hover:brightness-110 disabled:opacity-60"
                     >
                       Start now
                     </ConfirmButton>
@@ -110,7 +173,7 @@ async function Control({ from }: { from?: string }) {
                 )}
               </div>
               <p className="mt-3 text-sm">{race.cars}</p>
-              <a href={`/race-control?from=${race.id}#setup`} className="mt-1 inline-block text-xs text-racing underline hover:text-yellow-300">
+              <a href={`/race-control?tab=setup&from=${race.id}`} className="mt-1 inline-block text-xs text-racing underline hover:text-yellow-300">
                 Use as a starting point
               </a>
               <p className="mt-1 text-xs text-muted">
@@ -120,6 +183,7 @@ async function Control({ from }: { from?: string }) {
               </p>
 
               <form action={saveSchedule} className="mt-4 border-t border-line pt-4">
+                <Back tab="modes" />
                 <input type="hidden" name="id" value={race.id} />
                 <input type="hidden" name="name" value={race.name} />
                 <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted">
@@ -150,6 +214,7 @@ async function Control({ from }: { from?: string }) {
               </form>
               {(race.schedule || race.otherSchedule) && (
                 <form action={unschedule} className="mt-2">
+                  <Back tab="modes" />
                   <input type="hidden" name="id" value={race.id} />
                   <input type="hidden" name="name" value={race.name} />
                   <ConfirmButton pending="Removing…" className="text-xs text-muted underline hover:text-cream">
@@ -162,23 +227,11 @@ async function Control({ from }: { from?: string }) {
         </div>
       </section>
 
-      <section>
-        <h2 className="font-display text-2xl font-extrabold">Next 7 days</h2>
-        {ahead.length === 0 ? (
-          <p className="mt-2 text-muted">Nothing scheduled. Pick days on a mode above.</p>
-        ) : (
-          <ol className="mt-4 divide-y divide-line rounded-xl border border-line bg-panel">
-            {ahead.map((s) => (
-              <li key={`${s.raceId}-${s.at}`} className="flex items-center justify-between gap-4 px-5 py-3">
-                <span className="font-semibold">{s.name}</span>
-                <time dateTime={s.at} className="text-sm text-muted">
-                  {startTime(s.at, zone)}
-                </time>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      )}
+      {tab === "setup" && (
+      <RaceSetupForm model={model} fromName={races.find((r) => r.id === from)?.name} warning={restartWarning("this race")} />
+
+      )}
     </div>
   );
 }
@@ -204,6 +257,7 @@ function RaceSetupForm({
         changes that mode.
       </p>
       <form action={setUpRace} className="mt-5 space-y-5">
+        <Back tab="setup" />
         <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
           <div>
             <label className={label} htmlFor="setup-name">
@@ -280,7 +334,7 @@ function RaceSetupForm({
             value="start"
             confirm={warning}
             pending="Working…"
-            className="rounded-md bg-racing px-5 py-2 text-sm font-bold text-ink hover:bg-yellow-300 disabled:opacity-60"
+            className="rounded-md bg-racing px-5 py-2 text-sm font-bold text-ink hover:brightness-110 disabled:opacity-60"
           >
             Start now
           </ConfirmButton>
