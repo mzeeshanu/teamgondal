@@ -61,14 +61,19 @@ describe("view models", () => {
     expect(vm.tabs.elite.sections[0].href).toBe("/elite/live");
     expect(vm.tabs.gondal.sections.find((s) => s.key === "leaderboard")?.figure).toBe("2:16.318");
     expect(vm.tabs.elite.raceControl.enabled).toBe(false);
-    expect(vm.tabs.gondal.clips.map((c) => c.name)).toEqual(["neon", "chase"]);
-    expect(vm.tabs.elite.clips.map((c) => c.name)).toEqual(["neon"]); // only their own
+    expect(vm.tabs.gondal.clips.map((c) => c.name)).toEqual(["chase"]); // each tab its own footage
+    expect(vm.tabs.elite.clips.map((c) => c.name)).toEqual(["neon"]);
     expect(vm.site.socials.map((s) => s.platform)).toEqual(["youtube"]); // unknown platforms dropped
   });
 
   it("resolves mod downloads: Elite's server link first", async () => {
     const vm = await buildPage("races", "elite");
     expect(vm.modes?.[0].content.find((c) => c.id === "c1")?.source).toEqual({ kind: "mod", by: null, url: "https://dl/c1.zip" });
+  });
+
+  it("our home only uses our clips", async () => {
+    const vm = await buildPage("hub", "gondal");
+    expect(vm.clips.map((c) => c.name)).toEqual(["chase"]);
   });
 
   it("Elite home only uses Elite's clips", async () => {
