@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ShellModel, Tab } from "@tg/contracts";
-import { samePageOn, sectionHref, tabHome } from "@tg/contracts/routes";
+import { samePageOn, tabHome } from "@tg/contracts/routes";
 import { ClipReel } from "@/components/ClipReel";
 import { arrange, usePrefs } from "../prefs";
-import { LiveDot, TabMark, TabSwitch, useNav } from "../shared";
-import { ThemeButton, ThemeIcon } from "../ThemeButton";
+import { LiveDot, TabMark, TabSwitch, Tools, useNav } from "../shared";
 import { MenuItem, menuItems } from "./menu";
 import { shots, useAnnouncedFocus, useSystemCalm, type FocusKey } from "./world";
 
@@ -74,13 +73,8 @@ export function GameShell({ shell }: { shell: ShellModel }) {
             <span className="text-muted">Server is off</span>
           )}
         </p>
-        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
-          <Link href={`${sectionHref(tab, "about")}#socials`} className={tool.replace("inline-flex", "hidden sm:inline-flex")}>
-            Socials
-          </Link>
-          <ThemeButton className={`${tool} gap-2`} label="Theme">
-            <ThemeIcon className="h-4 w-4" />
-          </ThemeButton>
+        <div className="ml-auto md:ml-0">
+          <Tools nav={nav} path={path} raceControl={false} glass />
         </div>
       </header>
 
@@ -106,9 +100,6 @@ export function GameShell({ shell }: { shell: ShellModel }) {
     </div>
   );
 }
-
-const tool =
-  "inline-flex h-10 items-center rounded-md border border-cream/25 bg-ink/60 px-3 text-sm font-semibold text-cream backdrop-blur transition hover:border-racing hover:text-racing";
 
 function Hint({ keys, children }: { keys: string[]; children: React.ReactNode }) {
   return (

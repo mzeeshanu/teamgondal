@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-// Pieces both theme frames use. They show the same model (ShellModel); only the layout differs.
+// Pieces every theme frame uses. They show the same model (ShellModel); only the layout differs.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SectionKey, ShellModel, Tab, TabNav } from "@tg/contracts";
@@ -111,10 +111,26 @@ export function SectionIcon({ k, className = "h-5 w-5" }: { k: SectionKey | "hom
 }
 
 const tool = "inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-md border px-2.5 text-sm font-semibold transition";
-const toolOn = `${tool} border-cream/25 bg-panel text-cream hover:border-racing hover:text-racing`;
 
-/** Socials, race control and the theme picker. Race control is ours only: struck through elsewhere. */
-export function Tools({ nav, path, labels = true }: { nav: TabNav; path: string; labels?: boolean }) {
+/**
+ * The tools every theme puts at the top: socials, race control and the theme picker. Race control is ours
+ * only (struck through elsewhere); a theme that has it in its own menu leaves it out here. "glass" sits over
+ * the track clips. The theme picker always shows, at every screen size, in every theme.
+ */
+export function Tools({
+  nav,
+  path,
+  labels = true,
+  raceControl = true,
+  glass = false,
+}: {
+  nav: TabNav;
+  path: string;
+  labels?: boolean;
+  raceControl?: boolean;
+  glass?: boolean;
+}) {
+  const toolOn = `${tool} border-cream/25 text-cream hover:border-racing hover:text-racing ${glass ? "bg-ink/60 backdrop-blur" : "bg-panel"}`;
   const socials = `${sectionHref(nav.brand.key, "about")}#socials`;
   const rc = nav.raceControl;
   const rcCurrent = path === rc.href;
@@ -130,7 +146,7 @@ export function Tools({ nav, path, labels = true }: { nav: TabNav; path: string;
         </svg>
         {label("Socials")}
       </Link>
-      {rc.enabled ? (
+      {!raceControl ? null : rc.enabled ? (
         <Link
           href={rc.href}
           title="Race control"
@@ -157,6 +173,7 @@ export function Tools({ nav, path, labels = true }: { nav: TabNav; path: string;
       )}
       <ThemeButton className={toolOn}>
         <ThemeIcon />
+        {labels && <span className="hidden whitespace-nowrap sm:inline">Theme</span>}
       </ThemeButton>
     </div>
   );

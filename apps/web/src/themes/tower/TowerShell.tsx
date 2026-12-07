@@ -36,11 +36,15 @@ export function TowerShell({ shell }: { shell: ShellModel }) {
           <TabMark nav={view.nav} size={28} />
           <span className="font-display truncate text-base font-black">{view.nav.brand.short}</span>
         </Link>
+        <div className="ml-auto">
+          <Tools nav={view.nav} path={view.path} labels={false} />
+        </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="tower-drawer"
+          aria-label="Timing menu"
           className="inline-flex h-10 items-center gap-2 rounded-md border border-cream/25 bg-panel px-3 font-mono text-xs font-bold tracking-widest uppercase hover:border-racing"
         >
           <span className="flex flex-col gap-1" aria-hidden="true">
@@ -48,7 +52,7 @@ export function TowerShell({ shell }: { shell: ShellModel }) {
             <span className="h-0.5 w-4 bg-cream" />
             <span className="h-0.5 w-4 bg-cream" />
           </span>
-          Timing
+          <span className="hidden sm:inline">Timing</span>
         </button>
       </header>
 
@@ -87,6 +91,7 @@ function Rail({ shell, view }: { shell: ShellModel; view: ReturnType<typeof useN
             </span>
           )}
         />
+        <Tools nav={nav} path={path} labels={false} />
       </div>
 
       <div className="flex items-center justify-between px-4 pt-4 pb-2 font-mono text-[10px] tracking-[0.18em] text-muted uppercase">
@@ -148,7 +153,6 @@ function Rail({ shell, view }: { shell: ShellModel; view: ReturnType<typeof useN
             Join the race
           </a>
         </div>
-        <Tools nav={nav} path={path} labels={false} />
       </div>
     </>
   );
