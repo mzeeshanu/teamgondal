@@ -21,6 +21,12 @@ The top menu sat far from the content. Two concepts tested well: a **timing towe
 * `html[data-frame]` names the frame actually shown, so CSS no longer repeats the Auto media query.
 * `/settings` also stores menu order, hidden sections, accent colour (it overrides `--color-racing`), motion (Full, Calm, Off) and the tab to start on, in localStorage until accounts exist.
 
+## Update 2026-12-06: the game menu on phones
+
+* Auto now shows the game menu on phones too, so a phone gets the same world of clips as a desktop. The dock and the tower stay as choices.
+* Phones get portrait (9:16) cuts of every clip. A fixed centre crop loses the car in chase shots, so a YOLO car detector picks the crop centre frame by frame, the path is smoothed like a camera operator would, and each cut is reviewed (cockpit shots that look best straight on are pinned to the centre).
+* Touch has no hover, so on the title screen the first tap highlights an item and the second opens it. Swipes move through the menu (vertical) and switch tabs (sideways).
+
 ## Consequences
 
 * Each page carries both frames' markup (small: two navs).

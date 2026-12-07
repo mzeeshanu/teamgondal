@@ -11,7 +11,7 @@ import { TowerShell } from "./tower/TowerShell";
 
 /**
  * The site frame. Every theme's frame is rendered and CSS shows the one html[data-frame] picks (Auto:
- * the game menu on wide screens, the dock below 1024px), so pages stay static and nothing flashes.
+ * the game menu), so pages stay static and nothing flashes.
  */
 export function Frame({ shell, children }: { shell: ShellModel | null; children: React.ReactNode }) {
   if (!shell) {

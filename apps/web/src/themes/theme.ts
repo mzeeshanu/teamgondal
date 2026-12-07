@@ -2,25 +2,24 @@
 // ThemeScript) and a cookie (for the server, once profiles exist).
 //
 // html[data-theme] is the choice; html[data-frame] is the frame actually shown. They differ only for
-// Auto, which is the game menu from 1024px up and the steering dock below.
+// Auto, which is the game menu (on phones too: the world plays portrait clips there).
 import { isThemeId, type ThemeId } from "@tg/contracts/themes";
 
 export const STORAGE_KEY = "tg-theme";
 export const PREFS_KEY = "tg-prefs";
 export const INTRO_KEY = "tg-theme-intro";
 export const OPEN_DIALOG = "tg:theme-dialog";
-export const WIDE = "(min-width: 1024px)";
 
 export type Frame = Exclude<ThemeId, "auto">;
 
-export const frameFor = (id: ThemeId, wide: boolean): Frame => (id === "auto" ? (wide ? "game" : "dock") : id);
+export const frameFor = (id: ThemeId): Frame => (id === "auto" ? "game" : id);
 
 export const currentTheme = (): ThemeId => {
   const v = document.documentElement.dataset.theme;
   return isThemeId(v) ? v : "auto";
 };
 
-export const currentFrame = (): Frame => frameFor(currentTheme(), window.matchMedia(WIDE).matches);
+export const currentFrame = (): Frame => frameFor(currentTheme());
 
 export const savedTheme = (): ThemeId | null => {
   try {
@@ -35,7 +34,7 @@ export const savedTheme = (): ThemeId | null => {
 export const previewTheme = (id: ThemeId) => {
   const html = document.documentElement;
   html.dataset.theme = id;
-  html.dataset.frame = frameFor(id, window.matchMedia(WIDE).matches);
+  html.dataset.frame = frameFor(id);
 };
 
 export function saveTheme(id: ThemeId) {
@@ -57,7 +56,7 @@ export const openThemeDialog = () => {
 };
 
 export const themeOptions: { id: ThemeId; name: string; detail: string }[] = [
-  { id: "auto", name: "Auto", detail: "Game menu on big screens, steering dock on phones and tablets." },
+  { id: "auto", name: "Auto", detail: "The game menu, set up for whatever screen you're on: portrait clips and a thumb-sized menu on phones." },
   { id: "game", name: "Game menu", detail: "A big menu over the track. Pages slide in front; the track stays behind." },
   { id: "tower", name: "Timing tower", detail: "The menu as a timing board down the left, with live numbers on every row." },
   { id: "dock", name: "Steering dock", detail: "A steering wheel dock at the bottom: shift lights, live count and five buttons." },

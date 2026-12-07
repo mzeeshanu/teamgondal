@@ -10,19 +10,15 @@ export function ThemePreview({ id, className = "" }: { id: ThemeId; className?: 
       {id === "dock" && <Dock />}
       {id === "auto" && (
         <>
-          <clipPath id="auto-l">
-            <polygon points="0,0 100,0 60,100 0,100" />
-          </clipPath>
-          <clipPath id="auto-r">
-            <polygon points="100,0 160,0 160,100 60,100" />
-          </clipPath>
-          <g clipPath="url(#auto-l)">
-            <Game />
-          </g>
-          <g clipPath="url(#auto-r)">
-            <Dock />
-          </g>
-          <line x1="100" y1="0" x2="60" y2="100" stroke="#ffd100" strokeWidth="1.5" />
+          <Game />
+          {/* The same menu on a phone. */}
+          <rect x="118" y="26" width="32" height="64" rx="5" fill="#0c0d0f" stroke="#ffd100" strokeWidth="1.5" />
+          <rect x="122" y="36" width="24" height="16" rx="2" fill="#15171b" />
+          <rect x="122" y="60" width="2" height="6" fill="#ffd100" />
+          <rect x="126" y="60" width="16" height="6" rx="1" fill="#ffd100" />
+          <rect x="126" y="70" width="12" height="3" rx="1" fill="#f3f0e8" opacity=".5" />
+          <rect x="126" y="76" width="14" height="3" rx="1" fill="#f3f0e8" opacity=".5" />
+          <rect x="126" y="82" width="10" height="3" rx="1" fill="#f3f0e8" opacity=".5" />
         </>
       )}
     </svg>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ShellModel, Tab } from "@tg/contracts";
 import { samePageOn, sectionHref, tabHome } from "@tg/contracts/routes";
 import { ClipReel } from "@/components/ClipReel";
@@ -28,13 +28,24 @@ export function GameShell({ shell }: { shell: ShellModel }) {
   const focus: FocusKey = isHome ? (hovered ?? items[0]?.key ?? "other") : here;
   const current = items.find((i) => i.key === here);
   useKeys(shell, tab, path, isHome);
+  useTabSwipe(shell, tab, path, isHome);
+  const rail = useRef<HTMLElement>(null);
+  // On a phone the rail scrolls sideways: bring the page you're on into view.
+  useEffect(() => {
+    rail.current?.querySelector<HTMLElement>('[data-on="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [path]);
 
   return (
     <div className="only-game">
       <World shell={shell} tab={tab} focus={focus} open={!isHome} labels={items.map((i) => ({ key: i.key, label: i.label }))} />
 
       <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center gap-3 bg-gradient-to-b from-ink/85 to-transparent px-4 lg:gap-6 lg:px-12">
-        <Link href={tabHome(tab)} className="flex min-w-0 items-center gap-3">
+        <Link href={tabHome(tab)} aria-label={isHome ? undefined : "Back to the menu"} className="flex min-w-0 items-center gap-2 lg:gap-3">
+          {!isHome && (
+            <span aria-hidden="true" className="text-2xl leading-none font-black text-cream lg:hidden">
+              ‹
+            </span>
+          )}
           <TabMark nav={nav} size={30} />
           <span className="font-display hidden truncate text-lg font-black sm:inline">{nav.brand.name}</span>
         </Link>
@@ -70,8 +81,9 @@ export function GameShell({ shell }: { shell: ShellModel }) {
 
       {!isHome && (
         <nav
+          ref={rail}
           aria-label={`${nav.brand.name} menu`}
-          className="fixed inset-x-0 top-16 z-20 flex gap-1 overflow-x-auto border-y border-line bg-ink/85 px-3 py-1.5 backdrop-blur lg:inset-x-auto lg:top-24 lg:left-10 lg:w-56 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
+          className="game-rail fixed inset-x-0 bottom-0 z-20 flex gap-1 overflow-x-auto border-t border-line bg-ink/90 px-3 pt-1.5 pb-[calc(.375rem+env(safe-area-inset-bottom))] backdrop-blur [scrollbar-width:none] lg:inset-x-auto lg:top-24 lg:bottom-auto lg:left-10 lg:w-56 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
         >
           {items.map((item) => (
             <MenuItem key={item.key} item={item} on={item.key === here} size="rail" />
@@ -126,36 +138,67 @@ function World({
   const shot = shots[focus];
   const scale = calm ? 1.06 : shot.scale + (open ? 0.14 : 0);
   const transform = calm ? `scale(${scale})` : `scale(${scale}) translate(${shot.x}%, ${shot.y}%)`;
-  const filter = open ? "blur(6px) brightness(.45) saturate(.8)" : "none";
   return (
-    <div aria-hidden="true" className="fixed inset-0 z-0 overflow-hidden bg-ink">
+    <div aria-hidden="true" data-open={open} className="game-world fixed inset-0 z-0 overflow-hidden bg-ink">
       <div className="world-drift">
         {(["gondal", "elite"] as const).map((t) => {
           const { brand } = shell.tabs[t];
           // Older BFFs (mid-deploy) send no clips: show the poster.
           const clips = shell.tabs[t].clips ?? [];
-          const style = { transform, filter, opacity: t === tab ? 1 : 0 };
+          const style = { transform };
+          const on = t === tab;
           if (clips.length > 0)
             return (
-              <div key={t} className="world-bg" style={style}>
-                <ClipReel clips={clips} active={t === tab} still={calm} />
+              <div key={t} className="world-bg" data-on={on} style={style}>
+                <ClipReel clips={clips} active={on} still={calm} />
               </div>
             );
-          return brand.poster ? <div key={t} className="world-bg" style={{ ...style, backgroundImage: `url(/clips/${brand.poster}.jpg)` }} /> : null;
+          return brand.poster ? (
+            <div key={t} className="world-bg" data-on={on} style={{ ...style, backgroundImage: `url(/clips/${brand.poster}.jpg)` }} />
+          ) : null;
         })}
       </div>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,13,15,.95)_0%,rgba(12,13,15,.7)_34%,rgba(12,13,15,.18)_68%,rgba(12,13,15,.55)_100%),linear-gradient(0deg,rgba(12,13,15,.92)_0%,transparent_34%),linear-gradient(180deg,rgba(12,13,15,.8)_0%,transparent_18%)]" />
+      {/* Phones: dark at the top (header) and bottom (card and menu), the clip clear in between. Wide: dark on the menu's side. */}
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,13,15,.75)_0%,rgba(12,13,15,.05)_22%,rgba(12,13,15,.15)_42%,rgba(12,13,15,.94)_78%)] lg:bg-[linear-gradient(90deg,rgba(12,13,15,.95)_0%,rgba(12,13,15,.7)_34%,rgba(12,13,15,.18)_68%,rgba(12,13,15,.55)_100%),linear-gradient(0deg,rgba(12,13,15,.92)_0%,transparent_34%),linear-gradient(180deg,rgba(12,13,15,.8)_0%,transparent_18%)]" />
       <div className="world-streak" style={{ top: "20%" }} />
       <div className="world-streak" style={{ top: "50%", width: "18rem", animationDelay: "1.3s" }} />
       <div className="world-streak" style={{ top: "76%", width: "32rem", animationDelay: "2.4s" }} />
-      {!open &&
-        labels.map((l) => (
-          <span key={l.key} className="world-ghost font-display font-black" data-on={l.key === focus}>
-            {l.label}
-          </span>
-        ))}
+      {/* The highlighted item's name in outline. On a phone it stays behind a page too, above the panel. */}
+      {labels.map((l) => (
+        <span key={l.key} className="world-ghost font-display font-black" data-on={l.key === focus}>
+          {l.label}
+        </span>
+      ))}
     </div>
   );
+}
+
+/** On a phone's home screen, a sideways swipe switches tabs: left brings Elite in from the right. */
+function useTabSwipe(shell: ShellModel, tab: Tab, path: string, isHome: boolean) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!isHome) return;
+    let start: { x: number; y: number } | null = null;
+    const down = (e: TouchEvent) => {
+      start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    };
+    const up = (e: TouchEvent) => {
+      if (!start || document.documentElement.dataset.frame !== "game") return;
+      const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const to: Tab = dx < 0 ? "elite" : "gondal";
+      if (to === tab || shell.tabs[to].external) return;
+      router.push(samePageOn(path, to));
+    };
+    window.addEventListener("touchstart", down, { passive: true });
+    window.addEventListener("touchend", up, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", down);
+      window.removeEventListener("touchend", up);
+    };
+  }, [router, shell, tab, path, isHome]);
 }
 
 /** Keyboard control, only while the game frame is the one showing. */

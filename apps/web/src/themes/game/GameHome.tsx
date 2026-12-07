@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HubPage, TabNav } from "@tg/contracts";
 import { hours, lapTime, startTime, zoneName } from "@/format";
 import { arrange, usePrefs } from "../prefs";
@@ -11,7 +11,9 @@ import { announceFocus, type FocusKey } from "./world";
 
 /**
  * The game menu's title screen: the home page while the game frame shows (the classic home is hidden
- * then). A big menu on the left; a card on the right that changes with the highlighted item.
+ * then). A big menu on the left; a card on the right that changes with the highlighted item. On a phone the
+ * card sits above the menu, a tap picks an item (a second tap opens it) and a swipe up or down moves through
+ * the menu.
  */
 export function GameHome({ page, nav }: { page: HubPage; nav: TabNav }) {
   const prefs = usePrefs();
@@ -24,12 +26,24 @@ export function GameHome({ page, nav }: { page: HubPage; nav: TabNav }) {
     },
     [],
   );
+  const pick = (key: FocusKey) => {
+    setSel(key);
+    announceFocus(key);
+  };
+  const swipe = useVerticalSwipe((step) => {
+    const at = Math.max(0, items.findIndex((i) => i.key === selected));
+    const next = items[Math.min(items.length - 1, Math.max(0, at + step))];
+    if (next) pick(next.key);
+  });
 
   let n = 0;
   return (
-    <div className="game-home only-game relative min-h-[100dvh] px-6 pt-28 pb-20 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,min(32rem,28vw))] lg:items-end lg:gap-10 lg:px-16 lg:pt-[18vh] xl:px-24">
-      <nav aria-label={`${nav.brand.name} menu`} className="@container relative z-10 flex flex-col items-start">
-        <p className="mb-6 font-mono text-xs tracking-[0.2em] text-muted uppercase">{page.brand.tagline}</p>
+    <div
+      {...swipe}
+      className="game-home only-game relative flex min-h-[100dvh] flex-col justify-end px-6 pt-24 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,min(32rem,28vw))] lg:items-end lg:gap-10 lg:px-16 lg:pt-[18vh] lg:pb-20 xl:px-24"
+    >
+      <nav aria-label={`${nav.brand.name} menu`} className="@container relative z-10 order-2 flex flex-col items-start lg:order-none">
+        <p className="mb-6 hidden font-mono text-xs tracking-[0.2em] text-muted uppercase lg:block">{page.brand.tagline}</p>
         {items.map((item, i) => (
           <MenuItem
             key={item.key}
@@ -43,7 +57,7 @@ export function GameHome({ page, nav }: { page: HubPage; nav: TabNav }) {
         ))}
       </nav>
 
-      <div className="relative mt-12 max-w-[32rem] lg:mt-0 lg:mb-8">
+      <div className="relative order-1 mb-6 max-w-[32rem] lg:order-none lg:mt-0 lg:mb-8">
         {items.map((item) => (
           <Card key={item.key} item={item} page={page} on={item.key === selected} />
         ))}
@@ -59,13 +73,13 @@ function Card({ item, page, on }: { item: GameItem; page: HubPage; on: boolean }
       aria-hidden={!on}
       data-on={on}
       inert={!on}
-      className={`game-card @container rounded-2xl border border-cream/15 bg-[rgba(15,16,19,.7)] p-7 backdrop-blur-xl ${on ? "relative" : "absolute inset-x-0 bottom-0"}`}
+      className={`game-card @container rounded-2xl border border-cream/15 bg-[rgba(15,16,19,.7)] p-5 backdrop-blur-xl lg:p-7 ${on ? "relative" : "absolute inset-x-0 bottom-0"}`}
     >
       <p className={`font-mono text-xs tracking-[0.16em] uppercase ${body.green ? "text-green-400" : "text-racing"}`}>{body.kicker}</p>
       <h2 className="font-display mt-2.5 text-[clamp(1.25rem,9cqi,2.5rem)] leading-none font-black">{body.title}</h2>
-      <p className="mt-3 leading-relaxed text-cream/75">{body.text}</p>
+      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-cream/75 lg:line-clamp-none lg:text-base">{body.text}</p>
       {body.extra}
-      <div className="mt-6 flex flex-wrap gap-2.5">
+      <div className="mt-4 flex flex-wrap gap-2.5 lg:mt-6">
         {body.join && (
           <a href={page.brand.joinUrl} target="_blank" rel="noopener noreferrer" className={primary}>
             Join the race
@@ -73,7 +87,7 @@ function Card({ item, page, on }: { item: GameItem; page: HubPage; on: boolean }
         )}
         {!item.disabled && (
           <Link href={item.href} tabIndex={-1} className={body.join ? secondary : primary}>
-            {body.open} <span className="keycap border-current text-current">Enter</span>
+            {body.open} <span className="keycap border-current text-current max-lg:hidden!">Enter</span>
           </Link>
         )}
       </div>
@@ -81,9 +95,29 @@ function Card({ item, page, on }: { item: GameItem; page: HubPage; on: boolean }
   );
 }
 
-const primary = "inline-flex h-12 items-center gap-2.5 rounded-lg bg-racing px-5 font-extrabold text-ink transition hover:brightness-110";
+const primary = "inline-flex h-11 items-center gap-2.5 rounded-lg bg-racing px-4 font-extrabold text-ink transition hover:brightness-110 lg:h-12 lg:px-5";
 const secondary =
-  "inline-flex h-12 items-center gap-2.5 rounded-lg border border-cream/30 px-5 font-extrabold text-cream transition hover:border-racing hover:text-racing";
+  "inline-flex h-11 items-center gap-2.5 rounded-lg border border-cream/30 px-4 font-extrabold text-cream transition hover:border-racing hover:text-racing lg:h-12 lg:px-5";
+
+/** A vertical swipe on a touch screen: up moves down the menu (step 1), down moves up it (step -1). */
+function useVerticalSwipe(onStep: (step: 1 | -1) => void) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: React.TouchEvent) => {
+      const t = e.touches[0];
+      start.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const s = start.current;
+      start.current = null;
+      if (!s) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) * 1.5) onStep(dy < 0 ? 1 : -1);
+    },
+  };
+}
 
 type Body = { kicker: string; title: string; text: string; open: string; green?: boolean; join?: boolean; extra?: React.ReactNode };
 

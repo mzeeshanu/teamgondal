@@ -39,7 +39,8 @@ function shuffled(n: number, avoidFirst?: number) {
 /**
  * Muted clips one after another in a shuffled order (reshuffled every round), each brought in with a
  * different transition. Plays only while it's on screen and `active`; `still` shows a poster instead
- * (reduced motion, Settings › Motion). Nothing downloads until a clip is about to play.
+ * (reduced motion, Settings › Motion). Nothing downloads until a clip is about to play. Until a video has
+ * a frame it is see-through, so the poster underneath shows (the portrait one on upright screens).
  */
 export function ClipReel({
   clips,
@@ -141,8 +142,10 @@ export function ClipReel({
 
   const first = clips[order.current[0] ?? 0];
   return (
-    <div ref={root} className="absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div ref={root} className="absolute inset-0 isolate overflow-hidden" aria-hidden="true">
       {first && <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(/clips/${first.name}.jpg)` }} />}
+      {/* Portrait screens get the reframed still on top; if a clip has none yet, the landscape one shows through. */}
+      {first && <div className="absolute inset-0 bg-cover bg-center landscape:hidden" style={{ backgroundImage: `url(/clips/${first.name}-p.jpg)` }} />}
       {!still &&
         clips.map((c, i) => (
           <video
@@ -153,7 +156,6 @@ export function ClipReel({
             muted
             playsInline
             preload="none"
-            poster={`/clips/${c.name}.jpg`}
             onTimeUpdate={(e) => {
               const v = e.currentTarget;
               if (i === cur && v.duration && v.duration - v.currentTime < LEAD_S) advance();
@@ -171,6 +173,8 @@ export function ClipReel({
             className="absolute inset-0 h-full w-full object-cover"
             style={{ zIndex: i === cur ? 2 : i === prev ? 1 : 0, opacity: i === cur || i === prev ? 1 : 0 }}
           >
+            {/* Phones held upright get a 9:16 cut that follows the action; a clip without one falls through to the next source. */}
+            <source src={`/clips/${c.name}-p.mp4`} type="video/mp4" media="(orientation: portrait)" />
             <source src={`/clips/${c.name}-m.mp4`} type="video/mp4" media="(max-width: 640px)" />
             <source src={`/clips/${c.name}.mp4`} type="video/mp4" />
           </video>

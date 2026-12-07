@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import type { NavSection, TabNav } from "@tg/contracts";
 import { announceFocus, type FocusKey } from "./world";
 
@@ -36,6 +37,7 @@ export function menuItems(sections: NavSection[], nav: TabNav): GameItem[] {
 /**
  * One menu entry. "big" on the home screen (hovering it moves the world), "rail" beside a page.
  * data-game-item lets the arrow keys find it; data-on marks the current or highlighted one.
+ * On a touch screen there is no hover, so the first tap on a big entry highlights it and the second opens it.
  */
 export function MenuItem({
   item,
@@ -54,12 +56,16 @@ export function MenuItem({
 }) {
   const big = size === "big";
   const first = item.key === "rc";
+  // Whether it was already highlighted when the finger went down (focus highlights it before the click lands).
+  const wasOn = useRef(on);
   const select = () => {
     onSelect?.();
     if (big) announceFocus(item.key);
   };
   const label = big ? (
-    <span className={`font-display leading-none font-black ${item.extra ? "text-[clamp(1.25rem,3vw,2.5rem)]" : "text-[clamp(1.4rem,9.5cqi,4.75rem)]"}`}>
+    <span
+      className={`game-label font-display leading-none font-black ${item.extra ? "text-[clamp(1.25rem,3vw,2.5rem)]" : "text-[clamp(1.4rem,9.5cqi,4.75rem)]"}`}
+    >
       {item.label}
     </span>
   ) : (
@@ -79,7 +85,7 @@ export function MenuItem({
   const cls = big
     ? `game-item game-in relative flex items-baseline gap-3 py-1 outline-none sm:gap-5 ${
         on ? "translate-x-3 text-cream sm:translate-x-7" : "text-cream/50 hover:text-cream/80"
-      } ${first ? "mt-6" : ""}`
+      } ${first ? "mt-3 lg:mt-6" : ""}`
     : `game-item relative flex shrink-0 items-center gap-3 rounded px-3 py-2 lg:px-0 lg:py-2.5 ${on ? "text-racing" : "text-cream/70 hover:text-cream"} ${
         first ? "lg:mt-4" : ""
       }`;
@@ -90,8 +96,18 @@ export function MenuItem({
       {item.disabled ? <span className="line-through decoration-racing decoration-2">{label}</span> : label}
       {badge}
       {big && item.figure && (
-        <span className={`font-mono text-sm font-bold whitespace-nowrap text-racing transition ${on ? "opacity-100" : "-translate-x-3 opacity-0"}`}>
+        <span
+          className={`font-mono text-sm font-bold whitespace-nowrap text-racing transition max-lg:hidden ${on ? "opacity-100" : "-translate-x-3 opacity-0"}`}
+        >
           {item.figure}
+        </span>
+      )}
+      {big && on && !item.disabled && (
+        <span
+          aria-hidden="true"
+          className="grid h-10 w-10 shrink-0 place-items-center self-center rounded-full bg-racing text-xl font-black text-ink lg:hidden"
+        >
+          ›
         </span>
       )}
     </>
@@ -122,6 +138,16 @@ export function MenuItem({
       aria-current={!big && on ? "page" : undefined}
       onMouseEnter={select}
       onFocus={select}
+      onPointerDown={(e) => {
+        wasOn.current = on || e.pointerType === "mouse";
+      }}
+      onClick={(e) => {
+        // detail 0: a keyboard Enter, which always opens.
+        if (!big || wasOn.current || e.detail === 0) return;
+        e.preventDefault();
+        select();
+        wasOn.current = true;
+      }}
       className={cls}
       style={big ? { animationDelay: `${0.1 + index * 0.08}s` } : undefined}
     >

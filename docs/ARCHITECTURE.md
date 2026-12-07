@@ -53,13 +53,13 @@ So: changing a theme never touches data, and changing content never touches mark
 
 [ADR 0003](adr/0003-themes.md). Three frames, the same `ShellModel`:
 
-* **Game menu** (`src/themes/game`): the track photo is a world fixed behind every page that only moves (it pans to each menu item, blurs when a page is open). Home is a title screen (`GameHome`): a big menu and a preview card that changes with the highlighted item. Other pages slide in as a panel with the menu as a rail beside them. Keys: arrows move, Enter opens, Esc goes back, Q/E switch tabs.
+* **Game menu** (`src/themes/game`): the track photo is a world fixed behind every page that only moves (it pans to each menu item, blurs when a page is open). Home is a title screen (`GameHome`): a big menu and a preview card that changes with the highlighted item. Other pages slide in as a panel with the menu as a rail beside them. Keys: arrows move, Enter opens, Esc goes back, Q/E switch tabs. On phones the card sits above the menu, a tap highlights an item and a second tap opens it, a vertical swipe moves through the menu and a sideways swipe switches tabs (the new tab's world wipes in). Pages slide up as a panel under a strip of the world, with the menu as a rail along the bottom. Upright screens play 9:16 cuts of the clips (`<name>-p.mp4`, reframed by a car detector so the crop follows the action); a clip without one falls back to the landscape file.
 
 * **Timing tower** (`src/themes/tower`): a 280 px rail of timing rows (P1–P5 with a live figure each), the brand switch, server status and tools. Below 1024 px it becomes a top bar with a drawer.
 * **Steering dock** (`src/themes/dock`): a slim top bar, plus a bottom dock with shift lights that fill with drivers, an LCD for Drive and four section buttons. Full width on phones.
-* **Auto** (default): game menu from 1024 px up, dock below.
+* **Auto** (default): the game menu on every screen.
 
-Every frame is in every page. `ThemeScript` sets `html[data-theme]` (the choice) and `html[data-frame]` (the frame shown; Auto follows the window) before paint, and CSS shows one frame. It also applies the visitor's accent colour and motion setting (`src/themes/prefs.ts`: menu order, hidden sections, accent, motion, start tab; saved in localStorage as `tg-prefs`). The server never needs the choice, so pages stay static and nothing flashes. The choice is saved in localStorage and a `tg-theme` cookie, and moves to the profile once accounts exist. It can be changed from the theme button in every frame (it hops on a first visit until the picker has been opened once) or `/settings`.
+Every frame is in every page. `ThemeScript` sets `html[data-theme]` (the choice) and `html[data-frame]` (the frame shown) before paint, and CSS shows one frame. It also applies the visitor's accent colour and motion setting (`src/themes/prefs.ts`: menu order, hidden sections, accent, motion, start tab; saved in localStorage as `tg-prefs`). The server never needs the choice, so pages stay static and nothing flashes. The choice is saved in localStorage and a `tg-theme` cookie, and moves to the profile once accounts exist. It can be changed from the theme button in every frame (it hops on a first visit until the picker has been opened once) or `/settings`.
 
 ## BFF
 

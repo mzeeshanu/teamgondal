@@ -176,10 +176,36 @@ html[data-frame="game"] .frame-main > footer {
   inset: -8%;
   background-size: cover;
   background-position: center;
+}
+/* Switching tabs: the new tab's world wipes in from the right on a slant, over the old one, which is
+   folded away once it's covered. */
+.world-bg[data-on="true"] {
+  z-index: 1;
+  clip-path: polygon(-15% 0, 130% 0, 130% 100%, -30% 100%);
   transition:
     transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1),
     filter 0.7s ease,
-    opacity 0.9s ease;
+    clip-path 0.95s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.world-bg[data-on="false"] {
+  z-index: 0;
+  clip-path: polygon(115% 0, 130% 0, 130% 100%, 100% 100%);
+  transition:
+    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.7s ease,
+    clip-path 0s linear 1s;
+}
+/* Behind a page the world dims (and blurs on wide screens, where it sits beside the panel). */
+.game-world[data-open="true"] .world-bg {
+  filter: brightness(0.6) saturate(0.9);
+}
+@media (min-width: 1024px) {
+  .game-world[data-open="true"] .world-bg {
+    filter: blur(6px) brightness(0.45) saturate(0.8);
+  }
+  .game-world[data-open="true"] .world-ghost {
+    display: none;
+  }
 }
 .world-drift {
   position: absolute;
@@ -243,6 +269,83 @@ html[data-motion="calm"] .world-streak {
   }
   html:not([data-motion]) .world-streak {
     display: none;
+  }
+}
+
+/* ---- Game menu on phones ----
+   The title screen's card sits over the menu at the bottom; the highlighted entry grows and turns
+   yellow. The section's name runs down the right edge. A page is a panel that slides up over the
+   world, which stays in view above it, and the menu is a rail along the bottom. */
+@media (max-width: 1023px) {
+  .world-ghost {
+    left: auto;
+    right: -0.25rem;
+    top: 4.75rem;
+    bottom: auto;
+    font-size: clamp(4rem, 22vw, 6.5rem);
+    writing-mode: vertical-rl;
+    transform: translateY(3rem);
+  }
+  .game-world[data-open="true"] .world-ghost {
+    left: 1rem;
+    right: auto;
+    top: 4.25rem;
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
+    writing-mode: horizontal-tb;
+    -webkit-text-stroke-color: rgba(243, 240, 232, 0.2);
+    transform: translateX(3rem);
+  }
+  .world-ghost[data-on="true"],
+  .game-world[data-open="true"] .world-ghost[data-on="true"] {
+    transform: none;
+  }
+  .game-home .game-label {
+    transition:
+      font-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.25s ease;
+  }
+  .game-home .game-item:not([data-on="true"]) .game-label {
+    font-size: 1.2rem;
+  }
+  .game-home .game-item[data-on="true"] .game-label {
+    font-size: clamp(1.5rem, 8cqi, 2.25rem);
+    color: var(--color-racing);
+  }
+  .game-item::before {
+    left: -1rem;
+  }
+  .game-rail .game-item::before {
+    left: 0.75rem;
+    right: 0.75rem;
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+    transform: scaleX(0);
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .game-rail .game-item[data-on="true"]::before {
+    height: 3px;
+    transform: scaleX(1);
+  }
+  html[data-frame="game"] .frame-main {
+    padding: 9.5rem 0 calc(4rem + env(safe-area-inset-bottom));
+  }
+  html[data-frame="game"] .stage {
+    min-height: calc(100dvh - 9.5rem);
+    border-width: 1px 0 0 4px;
+    border-radius: 1.25rem 1.25rem 0 0;
+    animation-name: stage-up;
+  }
+  html[data-frame="game"] .frame-main > footer {
+    margin-top: 0;
+    border-radius: 0;
+  }
+}
+@keyframes stage-up {
+  from {
+    opacity: 0;
+    transform: translateY(5rem);
   }
 }
 
