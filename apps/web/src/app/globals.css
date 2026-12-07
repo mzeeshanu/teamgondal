@@ -371,6 +371,7 @@ html[data-motion="calm"] .world-streak {
 .game-item {
   transition:
     color 0.25s ease,
+    translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
     transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .game-item::before {
@@ -473,5 +474,85 @@ html[data-motion="calm"] .world-streak {
   }
   html[data-frame="game"] .stage {
     min-height: calc(100dvh - 4.5rem);
+  }
+}
+
+/* ---- Game title screen on desktop ----
+   Everything is sized from one unit that follows the window (its width, or its height when the window is
+   short), so the menu, the card and the gaps keep their proportions at every size. */
+@media (min-width: 1024px) {
+  .game-home {
+    --u: min(1vw, 1.75vh);
+    grid-template-columns: minmax(0, 1fr) calc(var(--u) * 31);
+    column-gap: calc(var(--u) * 3);
+    padding: calc(var(--u) * 6) calc(var(--u) * 5.5) calc(var(--u) * 4.5);
+  }
+  .game-home .game-tagline {
+    font-size: max(0.6875rem, calc(var(--u) * 0.8));
+    margin-bottom: calc(var(--u) * 1.6);
+  }
+  .game-home .game-item {
+    padding-block: calc(var(--u) * 0.75);
+    column-gap: calc(var(--u) * 1.4);
+  }
+  .game-home .game-item[data-extra] {
+    padding-block: calc(var(--u) * 0.45);
+  }
+  .game-home .game-item[data-extra]:not([data-extra] ~ [data-extra]) {
+    margin-top: calc(var(--u) * 1.6);
+  }
+  .game-home .game-item[data-on="true"] {
+    translate: calc(var(--u) * 1.8) 0;
+  }
+  .game-home .game-label {
+    font-size: calc(var(--u) * 4);
+  }
+  .game-home .game-item[data-extra] .game-label {
+    font-size: calc(var(--u) * 2);
+  }
+  .game-home .game-num,
+  .game-home .game-figure {
+    font-size: max(0.75rem, calc(var(--u) * 0.9));
+  }
+  .game-home .game-num {
+    width: calc(var(--u) * 1.6);
+  }
+  /* The card spans the menu's full height, top to bottom: title at the top, buttons at the bottom. */
+  .game-home {
+    align-content: end;
+    align-items: stretch;
+  }
+  .game-home .game-cards {
+    margin: 0;
+  }
+  .game-home .game-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--u) * 2.4);
+    border-radius: calc(var(--u) * 1.2);
+  }
+  .game-home .game-kicker {
+    font-size: max(0.6875rem, calc(var(--u) * 0.8));
+  }
+  .game-home .game-title {
+    margin-top: calc(var(--u) * 1.2);
+    font-size: calc(var(--u) * 3.6);
+  }
+  .game-home .game-text {
+    margin-top: calc(var(--u) * 1.4);
+    font-size: max(0.8125rem, calc(var(--u) * 1.25));
+  }
+  .game-home .game-actions {
+    margin-top: auto;
+    padding-top: calc(var(--u) * 1.8);
+    gap: calc(var(--u) * 0.8);
+  }
+  .game-home .game-actions a {
+    height: max(2.25rem, calc(var(--u) * 3.2));
+    padding-inline: calc(var(--u) * 1.3);
+    border-radius: calc(var(--u) * 0.6);
+    font-size: max(0.8125rem, calc(var(--u) * 1.05));
   }
 }

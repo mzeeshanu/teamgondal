@@ -64,7 +64,7 @@ export function MenuItem({
   };
   const label = big ? (
     <span
-      className={`game-label font-display leading-none font-black ${item.extra ? "text-[clamp(1.25rem,3vw,2.5rem)]" : "text-[clamp(1.4rem,9.5cqi,4.75rem)]"}`}
+      className={`game-label font-display leading-none font-black ${item.extra ? "text-[1.25rem]" : "text-[1.4rem]"}`}
     >
       {item.label}
     </span>
@@ -83,7 +83,7 @@ export function MenuItem({
     </span>
   );
   const cls = big
-    ? `game-item game-in relative flex items-center gap-3 py-1.5 outline-none lg:py-3 short:py-1 sm:gap-5 ${
+    ? `game-item game-in relative flex items-center gap-3 py-1.5 outline-none short:py-1 sm:gap-5 ${
         on ? "translate-x-3 text-cream sm:translate-x-7" : "text-cream/50 hover:text-cream/80"
       } ${first ? "mt-3 lg:mt-6 short:mt-1" : ""}`
     : `game-item relative flex shrink-0 items-center gap-3 rounded px-3 py-2 lg:px-0 lg:py-2.5 ${on ? "text-racing" : "text-cream/70 hover:text-cream"} ${
@@ -97,7 +97,7 @@ export function MenuItem({
       {badge}
       {big && item.figure && (
         <span
-          className={`font-mono text-sm font-bold whitespace-nowrap text-racing transition max-lg:hidden ${on ? "opacity-100" : "-translate-x-3 opacity-0"}`}
+          className={`game-figure font-mono text-sm font-bold whitespace-nowrap text-racing transition max-lg:hidden ${on ? "opacity-100" : "-translate-x-3 opacity-0"}`}
         >
           {item.figure}
         </span>
@@ -117,6 +117,7 @@ export function MenuItem({
     return (
       <span
         data-game-item
+        data-extra={item.extra || undefined}
         data-on={on}
         tabIndex={0}
         aria-disabled="true"
@@ -134,6 +135,7 @@ export function MenuItem({
     <Link
       href={item.href}
       data-game-item
+      data-extra={item.extra || undefined}
       data-on={on}
       aria-current={!big && on ? "page" : undefined}
       onMouseEnter={select}
