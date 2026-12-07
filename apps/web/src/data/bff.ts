@@ -1,7 +1,7 @@
 // The web app's only data source: the BFF, over the private network. Server-side only.
 // Pages get view models (types from @tg/contracts) and render them; they never call the API,
 // the server panels or Discord themselves.
-import type { ActionResult, PageKey, PageModel, RaceControlPage, ShellModel, Tab } from "@tg/contracts";
+import type { ActionResult, ClipAdminPage, PageKey, PageModel, RaceControlPage, ShellModel, Tab } from "@tg/contracts";
 import { connection } from "next/server";
 
 const base = (process.env.BFF_URL ?? "http://localhost:4100").replace(/\/$/, "");
@@ -46,6 +46,7 @@ export const bff = {
     get<PageModel<K>>(`/v1/pages/${page}?tab=${tab}`, revalidate),
   raceControl: (from?: string) =>
     get<RaceControlPage>(`/v1/race-control${from ? `?from=${encodeURIComponent(from)}` : ""}`, false),
+  clips: () => get<ClipAdminPage>("/v1/admin/clips", false),
   action: post,
   /** For the browser-facing live proxies. */
   url: (path: string) => `${base}${path}`,

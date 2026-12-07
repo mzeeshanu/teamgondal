@@ -83,7 +83,7 @@ export function MenuItem({
     </span>
   );
   const cls = big
-    ? `game-item game-in relative flex items-baseline gap-3 py-1 outline-none sm:gap-5 ${
+    ? `game-item game-in relative flex items-center gap-3 py-1.5 outline-none lg:py-3 sm:gap-5 ${
         on ? "translate-x-3 text-cream sm:translate-x-7" : "text-cream/50 hover:text-cream/80"
       } ${first ? "mt-3 lg:mt-6" : ""}`
     : `game-item relative flex shrink-0 items-center gap-3 rounded px-3 py-2 lg:px-0 lg:py-2.5 ${on ? "text-racing" : "text-cream/70 hover:text-cream"} ${
@@ -92,7 +92,7 @@ export function MenuItem({
 
   const inner = (
     <>
-      {number && <span className={`w-6 font-mono text-sm font-bold ${on ? "text-racing" : "text-muted"} ${big ? "" : "hidden lg:inline"}`}>{number}</span>}
+      {number && <span className={`game-num w-6 shrink-0 font-mono text-sm font-bold ${on ? "text-racing" : "text-muted"} ${big ? "" : "hidden lg:inline"}`}>{number}</span>}
       {item.disabled ? <span className="line-through decoration-racing decoration-2">{label}</span> : label}
       {badge}
       {big && item.figure && (

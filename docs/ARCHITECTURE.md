@@ -115,6 +115,7 @@ On Postgres, Railway provides `DATABASE_URL` as a `postgresql://` URI; `Connecti
 | api | `SQLITE_PATH` | SQLite file (default `App_Data/teamgondal.db`; production `/data/teamgondal.db` on a volume) |
 | api | `DATABASE_URL` | Postgres only: reference to the Postgres service |
 | api | `ADMIN_API_KEY` | Protects write endpoints until Discord sign-in |
+| bff | `ADMIN_API_KEY` | Same value as the API's: the admin console's content edits (background clips) |
 | api | `CORS_ORIGINS` | Comma-separated origins allowed for browser calls |
 | bff | `API_URL` | Private URL of the API |
 | bff | `SITE_URL` | Canonical site URL, for the shell |

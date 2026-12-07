@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { PageHeading } from "@/components/Headings";
-import { days, type RaceControlPage as Model } from "@tg/contracts";
+import { days, type ClipAdminPage, type RaceControlPage as Model } from "@tg/contracts";
 import { bff } from "@/data/bff";
 import { startTime, zoneName } from "@/format";
-import { backToSchedule, saveSchedule, setUpRace, startNow, unschedule } from "./actions";
+import { backToSchedule, saveClips, saveSchedule, setUpRace, startNow, unschedule } from "./actions";
 
 export const metadata: Metadata = { title: "Race control", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,6 +16,7 @@ const TABS = [
   { id: "now", label: "Now" },
   { id: "modes", label: "Race modes" },
   { id: "setup", label: "Set up a race" },
+  { id: "clips", label: "Background clips" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -59,8 +60,77 @@ export default async function RaceControlPage({
         </p>
       )}
 
-      <Control from={from} tab={tab} />
+      {tab === "clips" ? <Clips /> : <Control from={from} tab={tab} />}
     </div>
+  );
+}
+
+/** Which clips play behind each tab. Untick one to keep it off the background; the files stay. */
+async function Clips() {
+  let model: ClipAdminPage;
+  try {
+    model = await bff.clips();
+  } catch {
+    return <p className="text-red-300">Could not reach the BFF. Try again in a moment.</p>;
+  }
+  return (
+    <form action={saveClips} className="space-y-10">
+      <Back tab="clips" />
+      <p className="max-w-2xl text-muted">
+        Ticked clips play behind that tab. Untick one to take it off the background; you can switch it back on any time.
+      </p>
+      {!model.canSave && (
+        <p role="alert" className="rounded-lg border border-amber-600/50 bg-amber-950/40 p-4 text-amber-200">
+          The BFF has no ADMIN_API_KEY yet, so changes here can&apos;t be saved.
+        </p>
+      )}
+      {model.tabs.map((t) => {
+        const on = t.clips.filter((c) => !c.hidden).length;
+        return (
+          <section key={t.tab}>
+            <h2 className="font-display text-2xl font-extrabold">
+              {t.name} <span className="font-mono text-sm font-bold text-muted">{on} / {t.clips.length} on</span>
+            </h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {t.clips.map((c) => (
+                <li key={c.name}>
+                  <input type="hidden" name="clip" value={c.name} />
+                  <label className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-panel transition has-checked:border-racing/70">
+                    <span className="relative block aspect-video bg-ink">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- small static posters, no resizing needed */}
+                      <img
+                        src={`/clips/${c.name}.jpg`}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover opacity-40 grayscale transition group-has-checked:opacity-100 group-has-checked:grayscale-0"
+                      />
+                    </span>
+                    <span className="flex items-center gap-3 p-3">
+                      <input type="checkbox" name="on" value={c.name} defaultChecked={!c.hidden} className="h-5 w-5 shrink-0 accent-racing" />
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{c.title}</span>
+                        <span className="block truncate text-sm text-muted">
+                          {c.credit} · {c.name}
+                        </span>
+                      </span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <div className="sticky bottom-4 flex justify-end">
+        <ConfirmButton
+          pending="Saving…"
+          disabled={!model.canSave}
+          className="rounded-md bg-racing px-5 py-2.5 font-bold text-ink shadow-lg hover:brightness-110 disabled:opacity-60"
+        >
+          Save clips
+        </ConfirmButton>
+      </div>
+    </form>
   );
 }
 

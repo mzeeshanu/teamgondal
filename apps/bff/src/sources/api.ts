@@ -15,6 +15,18 @@ async function readContent(): Promise<ContentBundle> {
 /** All editorial content. Kept for a minute; if the API goes away the last copy keeps serving for a day. */
 export const content = swr(60_000, readContent, { maxStaleMs: 86_400_000 });
 
+/** Switches off exactly these clips. Clears the content cache so pages show the change on their next render. */
+export async function setHiddenClips(names: string[]): Promise<void> {
+  if (!config.adminKey) throw new Error("The BFF has no ADMIN_API_KEY, so it can't save content.");
+  const { response } = await api.PUT("/api/content/hero-clips/hidden", {
+    body: names,
+    headers: { "X-Admin-Key": config.adminKey },
+  });
+  if (response.status === 401) throw new Error("The API refused the BFF's admin key.");
+  if (!response.ok) throw new Error(`The API did not save the clips (${response.status}).`);
+  content.clear();
+}
+
 const str = (v: unknown) => (v == null ? null : String(v));
 
 async function readEvents(): Promise<RaceEvent[]> {

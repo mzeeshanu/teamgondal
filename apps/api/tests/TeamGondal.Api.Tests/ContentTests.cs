@@ -67,4 +67,22 @@ public class ContentTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var put = await client.PutAsJsonAsync("/api/content/games", new[] { new GameDto("", "No name") });
         Assert.Equal(HttpStatusCode.BadRequest, put.StatusCode);
     }
+
+    [Fact]
+    public async Task Admin_switches_clips_off_and_back_on()
+    {
+        await SeedAsync();
+        var client = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync("/api/content/hero-clips/hidden", new[] { "chase" })).StatusCode);
+        client.DefaultRequestHeaders.Add(AdminKeyFilter.HeaderName, ApiFactory.AdminKey);
+
+        var first = (await client.GetFromJsonAsync<ContentBundle>("/api/content"))!.HeroClips[0].Name;
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsJsonAsync("/api/content/hero-clips/hidden", new[] { first })).StatusCode);
+        var clips = (await client.GetFromJsonAsync<ContentBundle>("/api/content"))!.HeroClips;
+        Assert.Equal([first], clips.Where(c => c.Hidden).Select(c => c.Name));
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync("/api/content/hero-clips/hidden", new[] { "no-such-clip" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsJsonAsync("/api/content/hero-clips/hidden", Array.Empty<string>())).StatusCode);
+        Assert.DoesNotContain((await client.GetFromJsonAsync<ContentBundle>("/api/content"))!.HeroClips, c => c.Hidden);
+    }
 }

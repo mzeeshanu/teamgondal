@@ -18,6 +18,21 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Settings › Size. Everything is in rem, so the root font size scales the whole interface. Auto (and no
+   choice yet) is a touch smaller on phones, so more of the background clips shows. */
+html[data-size="compact"] {
+  font-size: 75%;
+}
+html[data-size="large"] {
+  font-size: 112.5%;
+}
+@media (max-width: 640px) {
+  html:not([data-size]),
+  html[data-size="auto"] {
+    font-size: 87.5%;
+  }
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -368,6 +383,19 @@ html[data-motion="calm"] .world-streak {
 }
 .game-item[data-on="true"]::before {
   height: 64%;
+}
+/* Trim the label and number to their capitals, so the number, the label, the bar and the arrow all centre on the same line. */
+.game-label,
+.game-num {
+  text-box: trim-both cap alphabetic;
+}
+.game-in[data-on="true"]::before {
+  height: calc(100% - 0.75rem);
+}
+@media (min-width: 64rem) {
+  .game-in[data-on="true"]::before {
+    height: calc(100% - 1.5rem);
+  }
 }
 .game-in {
   animation: game-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;

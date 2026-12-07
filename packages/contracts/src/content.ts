@@ -70,3 +70,21 @@ export const SiteInfo = z.object({
   socials: z.array(SocialLink),
 });
 export type SiteInfo = z.infer<typeof SiteInfo>;
+
+/** Admin console: every clip, grouped by the tab it plays behind, and whether it is switched off. */
+export const ClipAdminPage = z.object({
+  /** False when the BFF has no admin key for the API: the list shows, saving is refused. */
+  canSave: z.boolean(),
+  tabs: z.array(
+    z.object({
+      tab: z.enum(["gondal", "elite"]),
+      name: z.string(),
+      clips: z.array(HeroClip.extend({ hidden: z.boolean() })),
+    }),
+  ),
+});
+export type ClipAdminPage = z.infer<typeof ClipAdminPage>;
+
+/** Switches off exactly these clips (by name); every other clip shows. */
+export const HiddenClipsRequest = z.object({ hidden: z.array(z.string().max(64)).max(500) });
+export type HiddenClipsRequest = z.infer<typeof HiddenClipsRequest>;

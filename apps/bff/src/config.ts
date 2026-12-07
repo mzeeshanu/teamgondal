@@ -5,6 +5,8 @@ const trim = (url: string) => url.replace(/\/$/, "");
 export const config = {
   port: Number(env("PORT", "4100")),
   apiUrl: trim(env("API_URL", "http://localhost:5231")),
+  /** The API's admin key, for content edits from the admin console. Without it those edits are refused. */
+  adminKey: env("ADMIN_API_KEY"),
   scheduleZone: env("AC_SCHEDULE_TZ", "America/Denver"),
   gondal: {
     host: env("AC_SERVER_HOST", "38.68.134.84"),

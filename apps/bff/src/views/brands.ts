@@ -1,7 +1,7 @@
 // Content from the API, shaped into what the web app needs about each tab.
 import type { ContentBundle } from "@tg/api-client";
-import type { Brand, CrewMember, HeroClip, Platform, SiteInfo, SocialLink, Tab, Video } from "@tg/contracts";
-import { platforms, tabHome } from "@tg/contracts";
+import type { Brand, ClipAdminPage, CrewMember, HeroClip, Platform, SiteInfo, SocialLink, Tab, Video } from "@tg/contracts";
+import { platforms, tabHome, tabs } from "@tg/contracts";
 import { config, joinUrl } from "../config";
 import type { ModLinks } from "../sources/acContent";
 
@@ -61,14 +61,26 @@ export const crew = (content: ContentBundle): CrewMember[] =>
 export const videos = (content: ContentBundle): Video[] =>
   content.videos.map((v) => ({ id: v.youTubeId, title: v.title, by: v.by, views: v.views ?? null }));
 
-export const clips = (content: ContentBundle): HeroClip[] =>
-  content.heroClips.map((c) => ({ name: c.name, credit: c.credit, title: c.title, video: c.youTubeId }));
+const clip = (c: ContentBundle["heroClips"][number]): HeroClip => ({ name: c.name, credit: c.credit, title: c.title, video: c.youTubeId });
 
-/** Each tab shows its own footage: Elite's tab their clips, ours everything else. */
-export const tabClips = (content: ContentBundle, tab: Tab): HeroClip[] => {
+/** Each tab's footage: Elite's tab their clips, ours everything else. */
+const clipsFor = (content: ContentBundle, tab: Tab) => {
   const elite = brand(content, "elite").name;
-  return clips(content).filter((c) => (tab === "elite") === (c.credit === elite));
+  return content.heroClips.filter((c) => (tab === "elite") === (c.credit === elite));
 };
+
+/** What plays behind a tab: its footage, less the clips switched off in the admin console. */
+export const tabClips = (content: ContentBundle, tab: Tab): HeroClip[] => clipsFor(content, tab).filter((c) => !c.hidden).map(clip);
+
+/** Admin console: every clip by tab, switched off or not. */
+export const clipAdmin = (content: ContentBundle, canSave: boolean): ClipAdminPage => ({
+  canSave,
+  tabs: tabs.map((tab) => ({
+    tab,
+    name: brand(content, tab).name,
+    clips: clipsFor(content, tab).map((c) => ({ ...clip(c), hidden: c.hidden ?? false })),
+  })),
+});
 
 export const mods = (content: ContentBundle): ModLinks =>
   Object.fromEntries(content.mods.map((m) => [m.folder, { by: m.by ?? null, url: m.url ?? null }]));

@@ -8,12 +8,12 @@ import { bff } from "@/data/bff";
 // Anyone who can open /race-control can use these. They go to the BFF over the private network;
 // the BFF holds the panel login and clears its race caches after every change.
 
-const TABS = ["now", "modes", "setup"];
+const TABS = ["now", "modes", "setup", "clips"];
 
 /** Back to race control on the tab the form was on, with the result. */
 function done(result: ActionResult, form?: FormData): never {
   revalidatePath("/races");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   const tab = String(form?.get("tab") ?? "");
   const on = TABS.includes(tab) ? `tab=${tab}&` : "";
   redirect(`/race-control?${on}${result.ok ? "ok" : "error"}=${encodeURIComponent(result.message)}`);
@@ -56,4 +56,11 @@ export async function setUpRace(form: FormData) {
     timeOfDay: String(form.get("timeOfDay") ?? "14:00"),
   };
   done(await bff.action("/v1/race-control/setup", { setup, start: form.get("intent") === "start" }), form);
+}
+
+/** Saves which clips play behind the tabs: every clip listed on the form, less the ones left ticked. */
+export async function saveClips(form: FormData) {
+  const on = new Set(form.getAll("on").map(String));
+  const hidden = form.getAll("clip").map(String).filter((name) => !on.has(name));
+  done(await bff.action("/v1/admin/clips", { hidden }), form);
 }

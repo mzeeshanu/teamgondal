@@ -315,6 +315,32 @@
         }
       }
     },
+    "/api/content/hero-clips/hidden": {
+      "put": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "SetHiddenHeroClips",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/content/games": {
       "put": {
         "tags": [
@@ -764,6 +790,10 @@
           },
           "youTubeId": {
             "type": "string"
+          },
+          "hidden": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

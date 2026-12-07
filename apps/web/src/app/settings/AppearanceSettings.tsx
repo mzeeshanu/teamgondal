@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { sections, type SectionKey } from "@tg/contracts/routes";
 import type { ThemeId } from "@tg/contracts/themes";
-import { accents, defaultPrefs, motions, savePrefs, usePrefs, type Prefs } from "@/themes/prefs";
+import { accents, defaultPrefs, motions, savePrefs, sizes, usePrefs, type Prefs } from "@/themes/prefs";
 import { ThemeChoices } from "@/themes/ThemeChoices";
 import { currentTheme, INTRO_KEY, saveTheme } from "@/themes/theme";
 
@@ -154,6 +154,28 @@ export function AppearanceSettings() {
               ))}
             </div>
             <p className="mt-2 text-sm text-muted">{motions.find((m) => m.id === prefs.motion)?.detail}</p>
+          </section>
+
+          <section aria-labelledby="size" className={card}>
+            <h2 id="size" className={h2}>
+              Size
+            </h2>
+            <p className="mt-1 text-sm text-muted">How big text and buttons are. Smaller shows more of the clips behind.</p>
+            <div role="radiogroup" aria-labelledby="size" className="mt-4 flex flex-wrap gap-2">
+              {sizes.map((z) => (
+                <button
+                  key={z.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.size === z.id}
+                  onClick={() => update({ size: z.id }, `Size: ${z.name}.`)}
+                  className={chip(prefs.size === z.id)}
+                >
+                  {z.name}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-muted">{sizes.find((z) => z.id === prefs.size)?.detail}</p>
           </section>
 
           <section aria-labelledby="start" className={card}>

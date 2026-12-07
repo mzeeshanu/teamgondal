@@ -408,6 +408,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/content/hero-clips/hidden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetHiddenHeroClips"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/content/games": {
         parameters: {
             query?: never;
@@ -640,6 +656,8 @@ export interface components {
             credit: string;
             title: string;
             youTubeId: string;
+            /** @default false */
+            hidden: boolean;
         };
         ModSourceDto: {
             folder: string;
@@ -697,6 +715,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContentBundle"];
                 };
+            };
+        };
+    };
+    SetHiddenHeroClips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string[];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

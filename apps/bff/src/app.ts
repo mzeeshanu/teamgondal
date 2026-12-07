@@ -1,8 +1,11 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
-import { isTab, RaceRef, ScheduleRequest, SetupRequest } from "@tg/contracts";
+import { HiddenClipsRequest, isTab, RaceRef, ScheduleRequest, SetupRequest } from "@tg/contracts";
+import { config } from "./config";
+import { content, setHiddenClips } from "./sources/api";
 import { liveFeed, liveMap } from "./sources/liveFeed";
 import { buildPage, isPageKey } from "./views/pages";
+import { clipAdmin } from "./views/brands";
 import { actions, raceControlPage } from "./views/raceControl";
 import { shell } from "./views/shell";
 
@@ -54,6 +57,20 @@ export function createApp({ siteUrl = process.env.SITE_URL ?? "https://teamgonda
     return parsed.success ? parsed.data : null;
   };
   const bad = { ok: false, message: "That request was not complete." };
+
+  // Admin console: which clips play behind each tab. Reached only from the web app's server actions.
+  app.get("/v1/admin/clips", async (c) => c.json(clipAdmin(await content(), Boolean(config.adminKey))));
+  app.post("/v1/admin/clips", async (c) => {
+    const r = await body(c, HiddenClipsRequest);
+    if (!r) return c.json(bad, 400);
+    try {
+      await setHiddenClips(r.hidden);
+      const n = r.hidden.length;
+      return c.json({ ok: true, message: n ? `Saved. ${n} clip${n === 1 ? " is" : "s are"} switched off.` : "Saved. Every clip is on." });
+    } catch (err) {
+      return c.json({ ok: false, message: err instanceof Error ? err.message : "Could not save the clips." });
+    }
+  });
 
   app.post("/v1/race-control/start", async (c) => {
     const r = await body(c, RaceRef);

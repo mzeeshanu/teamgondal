@@ -32,7 +32,19 @@ public static class ContentEndpoints
         admin.MapPut("/videos", (List<VideoDto> items, AppDbContext db) => Replace(db, db.Videos, items, d => Validate.Required(d.YouTubeId, d.Title, d.By),
             (d, i) => new Video { YouTubeId = d.YouTubeId, Title = d.Title, By = d.By, Views = d.Views, SortOrder = i }));
         admin.MapPut("/hero-clips", (List<HeroClipDto> items, AppDbContext db) => Replace(db, db.HeroClips, items, d => Validate.Required(d.Name, d.Credit, d.Title),
-            (d, i) => new HeroClip { Name = d.Name, Credit = d.Credit, Title = d.Title, YouTubeId = d.YouTubeId, SortOrder = i }));
+            (d, i) => new HeroClip { Name = d.Name, Credit = d.Credit, Title = d.Title, YouTubeId = d.YouTubeId, Hidden = d.Hidden, SortOrder = i }));
+        // Which clips are switched off: exactly the names given, every other clip shows.
+        admin.MapPut("/hero-clips/hidden", async (List<string> names, AppDbContext db) =>
+        {
+            var off = names.ToHashSet(StringComparer.Ordinal);
+            var clips = await db.HeroClips.ToListAsync();
+            var unknown = off.Except(clips.Select(c => c.Name)).ToList();
+            if (unknown.Count > 0)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["names"] = [$"No clip called {string.Join(", ", unknown)}."] });
+            foreach (var c in clips) c.Hidden = off.Contains(c.Name);
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        }).WithName("SetHiddenHeroClips");
         admin.MapPut("/games", (List<GameDto> items, AppDbContext db) => Replace(db, db.Games, items, d => Validate.Required(d.Name),
             (d, i) => new Game { Name = d.Name, Detail = d.Detail, SortOrder = i }));
         admin.MapPut("/ticker", (List<string> items, AppDbContext db) => Replace(db, db.TickerItems, items, d => Validate.Required(d),
@@ -64,7 +76,7 @@ public static class ContentEndpoints
             .Select(v => new VideoDto(v.YouTubeId, v.Title, v.By, v.Views))
             .ToListAsync(),
         HeroClips: await db.HeroClips.AsNoTracking().OrderBy(c => c.SortOrder)
-            .Select(c => new HeroClipDto(c.Name, c.Credit, c.Title, c.YouTubeId))
+            .Select(c => new HeroClipDto(c.Name, c.Credit, c.Title, c.YouTubeId, c.Hidden))
             .ToListAsync(),
         Games: await db.Games.AsNoTracking().OrderBy(g => g.SortOrder).Select(g => new GameDto(g.Name, g.Detail)).ToListAsync(),
         Ticker: await db.TickerItems.AsNoTracking().OrderBy(t => t.SortOrder).Select(t => t.Text).ToListAsync(),

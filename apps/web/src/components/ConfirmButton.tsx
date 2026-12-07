@@ -10,6 +10,7 @@ export function ConfirmButton({
   className,
   name,
   value,
+  disabled = false,
 }: {
   confirm?: string;
   name?: string;
@@ -17,6 +18,7 @@ export function ConfirmButton({
   children: React.ReactNode;
   pending?: string;
   className?: string;
+  disabled?: boolean;
 }) {
   const { pending: busy } = useFormStatus();
   return (
@@ -24,7 +26,7 @@ export function ConfirmButton({
       type="submit"
       name={name}
       value={value}
-      disabled={busy}
+      disabled={busy || disabled}
       className={className}
       onClick={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();

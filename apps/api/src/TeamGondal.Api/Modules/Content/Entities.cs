@@ -75,6 +75,8 @@ public class HeroClip
     public required string Credit { get; set; }
     public required string Title { get; set; }
     public required string YouTubeId { get; set; }
+    /// <summary>Switched off in the admin console: kept, but not shown behind any tab.</summary>
+    public bool Hidden { get; set; }
     public int SortOrder { get; set; }
 }
 

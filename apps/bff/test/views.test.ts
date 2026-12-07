@@ -1,6 +1,6 @@
 // Every view model the BFF builds must match the contract the web app reads.
 import { describe, expect, it, vi } from "vitest";
-import { pageSchemas, sectionKeys, ShellModel, type PageKey } from "@tg/contracts";
+import { ClipAdminPage, pageSchemas, sectionKeys, ShellModel, type PageKey } from "@tg/contracts";
 
 const bundle = {
   brands: [
@@ -10,7 +10,7 @@ const bundle = {
   crew: [{ name: "techyGondal", handle: "@tg", role: "Founder", bio: "b", avatarUrl: "/crew/tg.jpg", initials: "TG", links: [] }],
   servers: [{ invite: "https://discord.gg/a", fallbackName: "Team Gondal", blurb: "Home", isPrimary: true }],
   videos: [{ youTubeId: "v1", title: "Run", by: "Elite Automotive Club", views: null }],
-  heroClips: [{ name: "neon", credit: "Elite Automotive Club", title: "Code Red", youTubeId: "v1" }, { name: "chase", credit: "techyGondal", title: "Chase", youTubeId: "v2" }],
+  heroClips: [{ name: "neon", credit: "Elite Automotive Club", title: "Code Red", youTubeId: "v1" }, { name: "chase", credit: "techyGondal", title: "Chase", youTubeId: "v2" }, { name: "drift", credit: "techyGondal", title: "Drift", youTubeId: "v3", hidden: true }],
   games: [{ name: "Assetto Corsa", detail: "Traffic" }],
   ticker: ["Spa"],
   mods: [{ folder: "monal", by: null, url: "https://m" }],
@@ -21,6 +21,7 @@ const race = { id: "r1", name: "Traffic", running: true, track: "monal", layout:
 
 vi.mock("../src/sources/api", () => ({
   content: async () => bundle,
+  setHiddenClips: vi.fn(async () => {}),
   events: async () => [{ id: "e1", title: "Race night", description: null, game: "AC", track: "Spa", carClass: null, startsAt: new Date(Date.now() + 864e5).toISOString(), serverInfo: null }],
   roster: async () => [{ id: "d1", displayName: "A", raceNumber: 7, country: null }],
 }));
@@ -95,6 +96,17 @@ describe("routes", () => {
     const res = await app.request("/v1/pages/leaderboard?tab=elite");
     expect(res.status).toBe(200);
     expect((await res.json()).tab).toBe("elite");
+  });
+  it("lists every clip for the admin console, switched-off ones included", async () => {
+    const vm = ClipAdminPage.parse(await (await app.request("/v1/admin/clips")).json());
+    expect(vm.tabs.find((t) => t.tab === "gondal")?.clips.map((c) => [c.name, c.hidden])).toEqual([["chase", false], ["drift", true]]);
+    expect(vm.tabs.find((t) => t.tab === "elite")?.clips.map((c) => c.name)).toEqual(["neon"]);
+  });
+  it("saves the switched-off clips", async () => {
+    const res = await app.request("/v1/admin/clips", { method: "POST", body: JSON.stringify({ hidden: ["drift"] }), headers: { "content-type": "application/json" } });
+    expect(await res.json()).toMatchObject({ ok: true });
+    const bad = await app.request("/v1/admin/clips", { method: "POST", body: JSON.stringify({ hidden: "drift" }), headers: { "content-type": "application/json" } });
+    expect(bad.status).toBe(400);
   });
   it("refuses an incomplete race control request", async () => {
     const res = await app.request("/v1/race-control/start", { method: "POST", body: "{}", headers: { "content-type": "application/json" } });

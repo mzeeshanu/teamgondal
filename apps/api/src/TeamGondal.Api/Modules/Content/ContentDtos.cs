@@ -12,7 +12,7 @@ public record CommunityServerDto(string Invite, string FallbackName, string Blur
 
 public record VideoDto(string YouTubeId, string Title, string By, string? Views);
 
-public record HeroClipDto(string Name, string Credit, string Title, string YouTubeId);
+public record HeroClipDto(string Name, string Credit, string Title, string YouTubeId, bool Hidden = false);
 
 public record GameDto(string Name, string Detail);
 
