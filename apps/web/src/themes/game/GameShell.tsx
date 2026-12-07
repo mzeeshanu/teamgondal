@@ -63,11 +63,16 @@ export function GameShell({ shell }: { shell: ShellModel }) {
             )}
           />
         </div>
-        <p className="ml-auto hidden items-center gap-2 text-sm font-bold md:flex">
+        <p className="ml-auto hidden min-w-0 shrink-[4] items-center gap-2 text-sm font-bold md:flex">
           <LiveDot on={!!nav.live} />
-          <span className={nav.live ? "text-green-400" : "text-muted"}>
-            {nav.live ? `Server live · ${nav.live.track} · ${nav.live.players} / ${nav.live.maxPlayers}` : "Server is off"}
-          </span>
+          {nav.live ? (
+            // A long track name shortens first; the player count always shows.
+            <span className="flex min-w-0 gap-1.5 whitespace-nowrap text-green-400">
+              Server live · <span className="truncate">{nav.live.track}</span> · {nav.live.players} / {nav.live.maxPlayers}
+            </span>
+          ) : (
+            <span className="text-muted">Server is off</span>
+          )}
         </p>
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
           <Link href={`${sectionHref(tab, "about")}#socials`} className={tool.replace("inline-flex", "hidden sm:inline-flex")}>

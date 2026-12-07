@@ -540,6 +540,12 @@ html[data-motion="calm"] .world-streak {
     margin-top: calc(var(--u) * 1.2);
     font-size: calc(var(--u) * 3.6);
   }
+  .game-home .game-title[data-len="l"] {
+    font-size: calc(var(--u) * 2.8);
+  }
+  .game-home .game-title[data-len="xl"] {
+    font-size: calc(var(--u) * 2.2);
+  }
   .game-home .game-text {
     margin-top: calc(var(--u) * 1.4);
     font-size: max(0.8125rem, calc(var(--u) * 1.25));

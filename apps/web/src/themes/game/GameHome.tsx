@@ -76,7 +76,7 @@ function Card({ item, page, on }: { item: GameItem; page: HubPage; on: boolean }
       className={`game-card @container rounded-2xl border border-cream/15 bg-[rgba(15,16,19,.7)] p-5 backdrop-blur-xl lg:p-7 short:p-4 ${on ? "relative" : "absolute inset-x-0 bottom-0"}`}
     >
       <p className={`game-kicker font-mono text-xs tracking-[0.16em] uppercase ${body.green ? "text-green-400" : "text-racing"}`}>{body.kicker}</p>
-      <h2 className="game-title font-display mt-2.5 text-[clamp(1.25rem,9cqi,2.5rem)] leading-none font-black">{body.title}</h2>
+      <h2 data-len={titleLength(body.title)} className="game-title font-display mt-2.5 text-[clamp(1.25rem,9cqi,2.5rem)] leading-none font-black">{body.title}</h2>
       <p className="game-text mt-3 line-clamp-2 text-sm leading-relaxed text-cream/75 lg:line-clamp-none">{body.text}</p>
       {body.extra}
       <div className="game-actions mt-4 flex flex-wrap gap-2.5">
@@ -94,6 +94,9 @@ function Card({ item, page, on }: { item: GameItem; page: HubPage; on: boolean }
     </section>
   );
 }
+
+/** Long titles (a server's track name, say) step down a size or two so words don't break mid-way. */
+const titleLength = (title: string) => (title.length > 20 ? "xl" : title.length > 12 ? "l" : undefined);
 
 const primary = "inline-flex h-11 items-center gap-2.5 rounded-lg bg-racing px-4 font-extrabold text-ink transition hover:brightness-110 lg:h-12 lg:px-5";
 const secondary =
