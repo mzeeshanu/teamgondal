@@ -64,7 +64,7 @@ export function MenuItem({
   };
   const label = big ? (
     <span
-      className={`game-label font-display leading-none font-black ${item.extra ? "text-[1.25rem]" : "text-[1.4rem]"}`}
+      className="game-label font-display leading-none font-black"
     >
       {item.label}
     </span>
@@ -83,9 +83,7 @@ export function MenuItem({
     </span>
   );
   const cls = big
-    ? `game-item game-in relative flex items-center gap-3 py-1.5 outline-none short:py-1 sm:gap-5 ${
-        on ? "translate-x-3 text-cream sm:translate-x-7" : "text-cream/50 hover:text-cream/80"
-      } ${first ? "mt-3 lg:mt-6 short:mt-1" : ""}`
+    ? `game-item game-in relative flex items-center outline-none ${on ? "text-cream" : "text-cream/50 hover:text-cream/80"}`
     : `game-item relative flex shrink-0 items-center gap-3 rounded px-3 py-2 lg:px-0 lg:py-2.5 ${on ? "text-racing" : "text-cream/70 hover:text-cream"} ${
         first ? "lg:mt-4" : ""
       }`;
@@ -105,7 +103,7 @@ export function MenuItem({
       {big && on && !item.disabled && (
         <span
           aria-hidden="true"
-          className="grid h-10 w-10 shrink-0 place-items-center self-center rounded-full bg-racing text-xl font-black text-ink lg:hidden"
+          className="game-go grid shrink-0 place-items-center self-center rounded-full bg-racing font-black text-ink lg:hidden"
         >
           ›
         </span>

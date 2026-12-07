@@ -322,11 +322,7 @@ html[data-motion="calm"] .world-streak {
       font-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
       color 0.25s ease;
   }
-  .game-home .game-item:not([data-on="true"]) .game-label {
-    font-size: 1.2rem;
-  }
   .game-home .game-item[data-on="true"] .game-label {
-    font-size: clamp(1.5rem, 8cqi, 2.25rem);
     color: var(--color-racing);
   }
   .game-item::before {
@@ -463,12 +459,6 @@ html[data-motion="calm"] .world-streak {
     writing-mode: horizontal-tb;
     transform: translateX(3rem);
   }
-  .game-home .game-item:not([data-on="true"]) .game-label {
-    font-size: 1.05rem;
-  }
-  .game-home .game-item[data-on="true"] .game-label {
-    font-size: clamp(1.4rem, 7cqi, 2rem);
-  }
   html[data-frame="game"] .frame-main {
     padding-top: 4.5rem;
   }
@@ -477,88 +467,178 @@ html[data-motion="calm"] .world-streak {
   }
 }
 
-/* ---- Game title screen on desktop ----
-   Everything is sized from one unit that follows the window (its width, or its height when the window is
-   short), so the menu, the card and the gaps keep their proportions at every size. */
+/* ---- Game title screen: one sizing system ----
+   Every size on the title screen is a multiple of one unit, --u, that follows the window and the visitor's
+   Size setting. Each screen shape only sets the unit and a few ratios; the rules after them are shared by
+   every screen and every tab, so the menu, the card and the gaps always keep their proportions. */
+html {
+  --size: 1;
+}
+html[data-size="compact"] {
+  --size: 0.75;
+}
+html[data-size="large"] {
+  --size: 1.125;
+}
+/* Where Auto already shrinks the type (see the top of this file), the other sizes are relative to that. */
+@media (max-width: 640px), (orientation: landscape) and (max-height: 32rem) {
+  html[data-size="compact"] {
+    --size: 0.857;
+  }
+  html[data-size="standard"] {
+    --size: 1.143;
+  }
+  html[data-size="large"] {
+    --size: 1.286;
+  }
+}
+
+/* Phone held upright: card above the menu; the highlighted entry grows. */
+.game-home {
+  --u: calc(min(2.6vw, 1.25vh) * var(--size));
+  --label: 2;
+  --label-on: 3.6;
+  --label-x: 1.8;
+  --row: 0.6;
+  --shift: 1.2;
+  --tap: 2.75rem;
+  --card-w: 31;
+}
+/* Phone on its side: menu left, card right, packed tight. */
+@media (orientation: landscape) and (max-height: 32rem) and (max-width: 1023px) {
+  .game-home {
+    --u: calc(min(1vw, 2.2vh) * var(--size));
+    --label: 2.5;
+    --label-on: 3.6;
+    --label-x: 2.1;
+    --row: 0.9;
+    --card-w: 38;
+  }
+}
+/* Desktop: every entry the same size; the highlighted one turns white and steps right. */
 @media (min-width: 1024px) {
   .game-home {
-    --u: min(1vw, 1.75vh);
-    grid-template-columns: minmax(0, 1fr) calc(var(--u) * 31);
-    column-gap: calc(var(--u) * 3);
+    --u: calc(min(1vw, 1.75vh) * var(--size));
+    --label: 4;
+    --label-on: 4;
+    --label-x: 2;
+    --row: 0.75;
+    --shift: 1.8;
+    --tap: 2.25rem;
     padding: calc(var(--u) * 6) calc(var(--u) * 5.5) calc(var(--u) * 4.5);
   }
-  .game-home .game-tagline {
-    font-size: max(0.6875rem, calc(var(--u) * 0.8));
-    margin-bottom: calc(var(--u) * 1.6);
-  }
-  .game-home .game-item {
-    padding-block: calc(var(--u) * 0.75);
-    column-gap: calc(var(--u) * 1.4);
-  }
-  .game-home .game-item[data-extra] {
-    padding-block: calc(var(--u) * 0.45);
-  }
-  .game-home .game-item[data-extra]:not([data-extra] ~ [data-extra]) {
-    margin-top: calc(var(--u) * 1.6);
-  }
-  .game-home .game-item[data-on="true"] {
-    translate: calc(var(--u) * 1.8) 0;
-  }
-  .game-home .game-label {
-    font-size: calc(var(--u) * 4);
-  }
-  .game-home .game-item[data-extra] .game-label {
-    font-size: calc(var(--u) * 2);
-  }
-  .game-home .game-num,
-  .game-home .game-figure {
-    font-size: max(0.75rem, calc(var(--u) * 0.9));
-  }
-  .game-home .game-num {
-    width: calc(var(--u) * 1.6);
-  }
-  /* The card spans the menu's full height, top to bottom: title at the top, buttons at the bottom. */
+}
+
+/* Shared: the menu. */
+.game-home .game-tagline {
+  font-size: max(0.6875rem, calc(var(--u) * 0.8));
+  margin-bottom: calc(var(--u) * 1.6);
+}
+.game-home .game-item {
+  padding-block: calc(var(--u) * var(--row));
+  column-gap: calc(var(--u) * 1.4);
+}
+.game-home .game-item[data-extra] {
+  padding-block: calc(var(--u) * var(--row) * 0.6);
+}
+.game-home .game-item[data-extra]:not([data-extra] ~ [data-extra]) {
+  margin-top: calc(var(--u) * 1.6);
+}
+.game-home .game-item[data-on="true"] {
+  translate: calc(var(--u) * var(--shift)) 0;
+}
+.game-home .game-label {
+  font-size: calc(var(--u) * var(--label));
+}
+.game-home .game-item[data-on="true"] .game-label {
+  font-size: calc(var(--u) * var(--label-on));
+}
+.game-home .game-item[data-extra] .game-label {
+  font-size: calc(var(--u) * var(--label-x));
+}
+.game-home .game-num,
+.game-home .game-figure {
+  font-size: max(0.75rem, calc(var(--u) * 0.9));
+}
+.game-home .game-num {
+  width: max(1.25rem, calc(var(--u) * 1.6));
+}
+.game-home .game-go {
+  width: calc(var(--u) * 3.8);
+  height: calc(var(--u) * 3.8);
+  font-size: calc(var(--u) * 2);
+}
+
+/* Shared: the card. */
+.game-home .game-card {
+  padding: calc(var(--u) * 2.4);
+  border-radius: calc(var(--u) * 1.2);
+}
+.game-home .game-kicker {
+  font-size: max(0.6875rem, calc(var(--u) * 0.8));
+}
+.game-home .game-title {
+  margin-top: calc(var(--u) * 1.2);
+  font-size: calc(var(--u) * 3.6);
+}
+.game-home .game-title[data-len="l"] {
+  font-size: calc(var(--u) * 2.8);
+}
+.game-home .game-title[data-len="xl"] {
+  font-size: calc(var(--u) * 2.2);
+}
+.game-home .game-text {
+  margin-top: calc(var(--u) * 1.4);
+  font-size: max(0.8125rem, calc(var(--u) * 1.25));
+}
+.game-home .game-actions {
+  margin-top: calc(var(--u) * 1.8);
+  gap: calc(var(--u) * 0.8);
+}
+.game-home .game-actions a {
+  height: max(var(--tap), calc(var(--u) * 3.2));
+  padding-inline: calc(var(--u) * 1.3);
+  border-radius: calc(var(--u) * 0.6);
+  font-size: max(0.8125rem, calc(var(--u) * 1.05));
+}
+
+/* Menu and card side by side (desktop, and a phone on its side): the card spans the menu's full height,
+   title at the top, buttons at the bottom. */
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 32rem) {
   .game-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--u) * var(--card-w));
+    column-gap: calc(var(--u) * 3);
     align-content: end;
     align-items: stretch;
   }
+  .game-home nav,
   .game-home .game-cards {
+    order: 0;
+  }
+  /* When a card needs more height than the menu, the menu's rows spread to fill it. */
+  .game-home nav {
+    justify-content: space-between;
+  }
+  /* All cards share one grid cell, so the row is as tall as the menu or the longest card, whichever is more.
+     Clipped so the hidden cards' slide-in doesn't make the page scroll. */
+  .game-home .game-cards {
+    display: grid;
     margin: 0;
+    overflow: clip;
   }
   .game-home .game-card {
-    position: absolute;
-    inset: 0;
+    grid-area: 1 / 1;
+    position: relative;
+    inset: auto;
     display: flex;
     flex-direction: column;
-    padding: calc(var(--u) * 2.4);
-    border-radius: calc(var(--u) * 1.2);
   }
-  .game-home .game-kicker {
-    font-size: max(0.6875rem, calc(var(--u) * 0.8));
-  }
-  .game-home .game-title {
-    margin-top: calc(var(--u) * 1.2);
-    font-size: calc(var(--u) * 3.6);
-  }
-  .game-home .game-title[data-len="l"] {
-    font-size: calc(var(--u) * 2.8);
-  }
-  .game-home .game-title[data-len="xl"] {
-    font-size: calc(var(--u) * 2.2);
-  }
-  .game-home .game-text {
-    margin-top: calc(var(--u) * 1.4);
-    font-size: max(0.8125rem, calc(var(--u) * 1.25));
+  .game-home .game-card > * {
+    flex-shrink: 0;
   }
   .game-home .game-actions {
     margin-top: auto;
     padding-top: calc(var(--u) * 1.8);
-    gap: calc(var(--u) * 0.8);
-  }
-  .game-home .game-actions a {
-    height: max(2.25rem, calc(var(--u) * 3.2));
-    padding-inline: calc(var(--u) * 1.3);
-    border-radius: calc(var(--u) * 0.6);
-    font-size: max(0.8125rem, calc(var(--u) * 1.05));
   }
 }
