@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone on its side: wide but short. Gets the desktop arrangement, packed tighter. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 32rem) and (max-width: 1023px));
+
 @theme {
   --color-ink: #0c0d0f;
   --color-panel: #15171b;
@@ -26,7 +29,7 @@ html[data-size="compact"] {
 html[data-size="large"] {
   font-size: 112.5%;
 }
-@media (max-width: 640px) {
+@media (max-width: 640px), (orientation: landscape) and (max-height: 32rem) {
   html:not([data-size]),
   html[data-size="auto"] {
     font-size: 87.5%;
@@ -445,4 +448,30 @@ html[data-motion="calm"] .world-streak {
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-hint { animation: none; }
+}
+
+/* ---- Game menu on a phone on its side ----
+   Menu on the left, card on the right, as on desktop; the section's name lies along the top, and a
+   page's panel starts just under the header so it keeps most of the short screen. */
+@media (orientation: landscape) and (max-height: 32rem) and (max-width: 1023px) {
+  .world-ghost {
+    left: auto;
+    right: 1rem;
+    top: 3.5rem;
+    font-size: clamp(3rem, 22vh, 6rem);
+    writing-mode: horizontal-tb;
+    transform: translateX(3rem);
+  }
+  .game-home .game-item:not([data-on="true"]) .game-label {
+    font-size: 1.05rem;
+  }
+  .game-home .game-item[data-on="true"] .game-label {
+    font-size: clamp(1.4rem, 7cqi, 2rem);
+  }
+  html[data-frame="game"] .frame-main {
+    padding-top: 4.5rem;
+  }
+  html[data-frame="game"] .stage {
+    min-height: calc(100dvh - 4.5rem);
+  }
 }

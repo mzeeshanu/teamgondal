@@ -40,9 +40,9 @@ export function GameHome({ page, nav }: { page: HubPage; nav: TabNav }) {
   return (
     <div
       {...swipe}
-      className="game-home only-game relative flex min-h-[100dvh] flex-col justify-end px-6 pt-24 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,min(32rem,28vw))] lg:items-end lg:gap-10 lg:px-16 lg:pt-[18vh] lg:pb-20 xl:px-24"
+      className="game-home only-game relative flex min-h-[100dvh] flex-col justify-end px-6 pt-24 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,min(32rem,28vw))] lg:items-end lg:gap-10 lg:px-16 lg:pt-[18vh] lg:pb-20 xl:px-24 short:grid short:grid-cols-[minmax(0,1fr)_minmax(15rem,21rem)] short:items-end short:gap-6 short:px-8 short:pt-16 short:pb-[calc(1rem+env(safe-area-inset-bottom))]"
     >
-      <nav aria-label={`${nav.brand.name} menu`} className="@container relative z-10 order-2 flex flex-col items-start lg:order-none">
+      <nav aria-label={`${nav.brand.name} menu`} className="@container relative z-10 order-2 flex flex-col items-start lg:order-none short:order-none">
         <p className="mb-6 hidden font-mono text-xs tracking-[0.2em] text-muted uppercase lg:block">{page.brand.tagline}</p>
         {items.map((item, i) => (
           <MenuItem
@@ -57,7 +57,7 @@ export function GameHome({ page, nav }: { page: HubPage; nav: TabNav }) {
         ))}
       </nav>
 
-      <div className="relative order-1 mb-6 max-w-[32rem] lg:order-none lg:mt-0 lg:mb-8">
+      <div className="relative order-1 mb-6 max-w-[32rem] lg:order-none lg:mt-0 lg:mb-8 short:order-none short:mb-3">
         {items.map((item) => (
           <Card key={item.key} item={item} page={page} on={item.key === selected} />
         ))}
@@ -73,7 +73,7 @@ function Card({ item, page, on }: { item: GameItem; page: HubPage; on: boolean }
       aria-hidden={!on}
       data-on={on}
       inert={!on}
-      className={`game-card @container rounded-2xl border border-cream/15 bg-[rgba(15,16,19,.7)] p-5 backdrop-blur-xl lg:p-7 ${on ? "relative" : "absolute inset-x-0 bottom-0"}`}
+      className={`game-card @container rounded-2xl border border-cream/15 bg-[rgba(15,16,19,.7)] p-5 backdrop-blur-xl lg:p-7 short:p-4 ${on ? "relative" : "absolute inset-x-0 bottom-0"}`}
     >
       <p className={`font-mono text-xs tracking-[0.16em] uppercase ${body.green ? "text-green-400" : "text-racing"}`}>{body.kicker}</p>
       <h2 className="font-display mt-2.5 text-[clamp(1.25rem,9cqi,2.5rem)] leading-none font-black">{body.title}</h2>
