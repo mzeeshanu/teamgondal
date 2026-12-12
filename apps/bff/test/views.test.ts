@@ -1,6 +1,6 @@
 // Every view model the BFF builds must match the contract the web app reads.
 import { describe, expect, it, vi } from "vitest";
-import { ClipAdminPage, pageSchemas, sectionKeys, ShellModel, type PageKey } from "@tg/contracts";
+import { ClipAdminPage, pageSchemas, parseContentPath, sectionKeys, ShellModel, UploadResult, type PageKey } from "@tg/contracts";
 
 const bundle = {
   brands: [
@@ -39,7 +39,14 @@ vi.mock("../src/sources/elitePanel", () => ({
   eliteRaces: async () => [{ ...race, running: false, carList: [{ id: "c1", name: "Car One" }] }],
   humanizeFolder: (s: string) => s,
 }));
-vi.mock("../src/sources/acPanel", async (orig) => ({ ...(await orig<typeof import("../src/sources/acPanel")>()), panelConfigured: () => true }));
+const uploadContentMock = vi.fn(async () => {});
+const waitForContentMock = vi.fn(async () => true);
+vi.mock("../src/sources/acPanel", async (orig) => ({
+  ...(await orig<typeof import("../src/sources/acPanel")>()),
+  panelConfigured: () => true,
+  uploadContent: uploadContentMock,
+  waitForContent: waitForContentMock,
+}));
 
 const { buildPage } = await import("../src/views/pages");
 const { shell } = await import("../src/views/shell");
@@ -111,5 +118,42 @@ describe("routes", () => {
   it("refuses an incomplete race control request", async () => {
     const res = await app.request("/v1/race-control/start", { method: "POST", body: "{}", headers: { "content-type": "application/json" } });
     expect(res.status).toBe(400);
+  });
+  it("validates car and track content paths against server-file filters", () => {
+    expect(parseContentPath("my_car\\data.acd", "cars")).toEqual({ folder: "my_car", rel: "data.acd", normalized: "my_car/data.acd" });
+    expect(parseContentPath("my_car/model.kn5", "cars")).toBeNull();
+    expect(parseContentPath("../evil/data.acd", "cars")).toBeNull();
+    expect(parseContentPath("slc/ui/ui_track.json", "tracks")).toEqual({ folder: "slc", rel: "ui/ui_track.json", normalized: "slc/ui/ui_track.json" });
+    expect(parseContentPath("slc/layout_a/data/surfaces.ini", "tracks")).toEqual({ folder: "slc", rel: "layout_a/data/surfaces.ini", normalized: "slc/layout_a/data/surfaces.ini" });
+    expect(parseContentPath("slc/slc.kn5", "tracks")).toBeNull();
+  });
+  it("uploads filtered track files through /v1/race-control/upload", async () => {
+    uploadContentMock.mockClear();
+    waitForContentMock.mockClear();
+    const form = new FormData();
+    form.append("kind", "tracks");
+    form.append("path", "slc/models.ini");
+    form.append("file", new File(["[MODEL_0]"], "models.ini"));
+    form.append("path", "slc/huge.kn5");
+    form.append("file", new File(["ignored"], "huge.kn5"));
+    const res = await app.request("/v1/race-control/upload", { method: "POST", body: form });
+    expect(res.status).toBe(200);
+    const body = UploadResult.parse(await res.json());
+    expect(body).toMatchObject({ ok: true, kind: "tracks", folders: ["slc"], ready: true, fileCount: 1 });
+    expect(uploadContentMock).toHaveBeenCalledTimes(1);
+    expect(waitForContentMock).toHaveBeenCalledWith("tracks", ["slc"]);
+  });
+  it("refuses uploads with no valid server files or bad kind", async () => {
+    const badKind = new FormData();
+    badKind.append("kind", "other");
+    expect((await app.request("/v1/race-control/upload", { method: "POST", body: badKind })).status).toBe(400);
+
+    const onlyModels = new FormData();
+    onlyModels.append("kind", "cars");
+    onlyModels.append("path", "my_car/car.kn5");
+    onlyModels.append("file", new File(["nope"], "car.kn5"));
+    const res = await app.request("/v1/race-control/upload", { method: "POST", body: onlyModels });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ ok: false });
   });
 });

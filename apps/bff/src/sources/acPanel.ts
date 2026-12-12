@@ -1,7 +1,7 @@
 // Client for the AssettoHosting panel (Assetto Corsa Server Manager) of our own server.
 // The panel has no write API, so this signs in as a Write account and uses the same
 // form posts as the panel's own buttons. The login lives only in the BFF's environment.
-import type { Day } from "@tg/contracts";
+import type { ContentKind, Day } from "@tg/contracts";
 import { config } from "../config";
 import { parseStats, type PanelStats } from "./panelStats";
 
@@ -59,7 +59,7 @@ async function login() {
   if (!cookie) throw new Error("The server panel refused the website's login.");
 }
 
-async function panel(path: string, init: RequestInit = {}, retried = false): Promise<Response> {
+async function panel(path: string, init: RequestInit = {}, retried = false, timeoutMs = 15000): Promise<Response> {
   if (!panelConfigured()) throw new Error("Race control is not set up: AC_PANEL_USER and AC_PANEL_PASSWORD are missing.");
   if (!cookie) await login();
   const res = await fetch(`${PANEL}${path}`, {
@@ -67,12 +67,12 @@ async function panel(path: string, init: RequestInit = {}, retried = false): Pro
     redirect: "manual",
     cache: "no-store",
     headers: { ...(init.headers as Record<string, string>), cookie, "HX-Request": "true" },
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const signedOut = res.status === 401 || (res.status >= 300 && res.status < 400 && /login/.test(res.headers.get("location") ?? ""));
   if (signedOut && !retried) {
     cookie = "";
-    return panel(path, init, true);
+    return panel(path, init, true, timeoutMs);
   }
   return res;
 }
@@ -315,6 +315,66 @@ export async function saveRace(setup: RaceSetup): Promise<string> {
 export async function startRace(id: string) {
   const res = await panel(`/custom/${id}/start`, { method: "POST" });
   if (!res.ok) throw new Error(`The panel would not start the race (${res.status}).`);
+}
+
+export type UploadEntry = { path: string; file: File };
+
+const MAX_BATCH_BYTES = 40 * 1024 * 1024;
+const MAX_BATCH_FILES = 400;
+
+/**
+ * Uploads filtered server files for one or more cars or tracks to the AssettoHosting panel,
+ * using the same `/content/upload/{cars|tracks}` endpoint as the panel's own uploader.
+ */
+export async function uploadContent(kind: ContentKind, entries: UploadEntry[]): Promise<void> {
+  if (entries.length === 0) throw new Error("No server files to upload.");
+  let batch: UploadEntry[] = [];
+  let bytes = 0;
+
+  const flush = async () => {
+    const form = new FormData();
+    for (const entry of batch) {
+      const base = entry.path.split("/").pop() || "file";
+      form.append("path", entry.path);
+      form.append("file", entry.file, base);
+    }
+    const res = await panel(`/content/upload/${kind}`, { method: "POST", body: form }, false, 120_000);
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+      throw new Error(`The panel refused the upload (${res.status})${detail ? `: ${detail}` : "."}`);
+    }
+    batch = [];
+    bytes = 0;
+  };
+
+  for (const entry of entries) {
+    if (batch.length > 0 && (bytes + entry.file.size > MAX_BATCH_BYTES || batch.length >= MAX_BATCH_FILES)) {
+      await flush();
+    }
+    batch.push(entry);
+    bytes += entry.file.size;
+  }
+  if (batch.length > 0) await flush();
+}
+
+/**
+ * The panel re-reads its content folders at most every 30 seconds. Polls until every uploaded
+ * folder shows up in the race form (or `maxWaitMs` elapses).
+ */
+export async function waitForContent(kind: ContentKind, folders: string[], maxWaitMs = 35_000): Promise<boolean> {
+  const wanted = new Set(folders);
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    const data = await raceData().catch(() => null);
+    if (data) {
+      const present = new Set(kind === "cars" ? data.allCars.map((c) => c.Folder) : data.tracks.map((t) => t.Folder));
+      if ([...wanted].every((f) => present.has(f))) return true;
+    }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) break;
+    await new Promise((r) => setTimeout(r, Math.min(3500, remaining)));
+  }
+  return false;
 }
 
 /**

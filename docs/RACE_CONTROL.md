@@ -16,6 +16,9 @@ teamgondal.com, without opening the AssettoHosting panel.
 - **The schedule lives in the panel too.** The panel's scheduler starts races on time, even when the website is down. Each mode can have one weekly rule: some days at one time.
 - **The panel repeats schedules in UTC.** The website converts days and times to and from `AC_SCHEDULE_TZ` (default `America/Denver`).
   - After a daylight saving change, a start shows an hour off. Open race control and press Save on that mode again to fix it.
+- **Upload content sends cars and tracks straight from the browser.** Drop a folder from `assettocorsa\content` or a `.zip` mod archive under the Upload content tab.
+  - The browser filters out 3D models (`.kn5`), textures and audio before uploading, so only the small server data and UI files are sent to AssettoHosting.
+  - After uploading, Race control waits for the panel to pick up the new folder (up to 35 seconds) and gives a one-click link to set up a race with the uploaded track and cars pre-selected.
 - **Set up a race builds a custom race from the form.** Pick a track, any cars and the session lengths, then Start now or Save as a mode.
   - The grid fills every pit box, taking the cars in turn.
   - It saves under the name you give. "Quick Race" is the default, so ad hoc races reuse one slot. Using a mode's name changes that mode.

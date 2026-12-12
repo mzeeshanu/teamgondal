@@ -65,3 +65,54 @@ export type ActionResult = z.infer<typeof ActionResult>;
 export const ScheduleRequest = z.object({ id: z.string(), name: z.string(), days: z.array(Day), time: z.string() });
 export const RaceRef = z.object({ id: z.string(), name: z.string() });
 export const SetupRequest = z.object({ setup: RaceSetup, start: z.boolean() });
+
+export const ContentKind = z.enum(["cars", "tracks"]);
+export type ContentKind = z.infer<typeof ContentKind>;
+
+export const UploadResult = z.object({
+  ok: z.boolean(),
+  message: z.string(),
+  kind: ContentKind.optional(),
+  folders: z.array(z.string()).optional(),
+  ready: z.boolean().optional(),
+  fileCount: z.number().int().optional(),
+});
+export type UploadResult = z.infer<typeof UploadResult>;
+
+/**
+ * The same file filters AssettoHosting's uploader uses: the server only needs data and UI metadata,
+ * never 3D models (.kn5), textures or audio. Shared by the browser pre-filter and BFF validation.
+ */
+export const AC_KEEP: Record<ContentKind, readonly RegExp[]> = {
+  cars: [
+    /^data\.acd$/i,
+    /^data\//i,
+    /^tyres\.ini$/i,
+    /^ui\/ui_car\.json$/i,
+    /^ui\/badge\.png$/i,
+    /^skins\/[^/]+\/(ui_skin\.json|preview\.[a-z]+|livery\.[a-z]+)$/i,
+  ],
+  tracks: [
+    /^models[^/]*\.ini$/i,
+    /^([^/]+\/)?data\/(surfaces|drs_zones|map|sections)\.ini$/i,
+    /^([^/]+\/)?map\.png$/i,
+    /^ui\//i,
+  ],
+};
+
+/** Validates and normalizes a `<folder>/<rel>` upload path against AC_KEEP for the given kind. */
+export function parseContentPath(
+  rawPath: string,
+  kind: ContentKind,
+): { folder: string; rel: string; normalized: string } | null {
+  // eslint-disable-next-line no-control-regex -- reject ASCII control chars in filenames
+  if (!rawPath || /[\x00-\x1f]/.test(rawPath)) return null;
+  const parts = rawPath.replace(/\\/g, "/").replace(/^\/+/, "").split("/");
+  if (parts.length < 2) return null;
+  if (parts.some((p) => !p || p === "." || p === "..")) return null;
+  const [folder, ...rest] = parts;
+  if (folder.length > 120 || /[<>:"|?*]/.test(folder)) return null;
+  const rel = rest.join("/");
+  if (!AC_KEEP[kind].some((re) => re.test(rel))) return null;
+  return { folder, rel, normalized: `${folder}/${rel}` };
+}

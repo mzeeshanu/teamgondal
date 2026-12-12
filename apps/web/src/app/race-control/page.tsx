@@ -6,6 +6,8 @@ import { days, type ClipAdminPage, type RaceControlPage as Model } from "@tg/con
 import { bff } from "@/data/bff";
 import { startTime, zoneName } from "@/format";
 import { backToSchedule, saveClips, saveSchedule, setUpRace, startNow, unschedule } from "./actions";
+import { ContentUploader } from "./ContentUploader";
+import { RaceSetupForm } from "./RaceSetupForm";
 
 export const metadata: Metadata = { title: "Race control", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,6 +18,7 @@ const TABS = [
   { id: "now", label: "Now" },
   { id: "modes", label: "Race modes" },
   { id: "setup", label: "Set up a race" },
+  { id: "upload", label: "Upload content" },
   { id: "clips", label: "Background clips" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -23,11 +26,12 @@ type TabId = (typeof TABS)[number]["id"];
 export default async function RaceControlPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string; from?: string; tab?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; from?: string; tab?: string; track?: string; layout?: string; cars?: string }>;
 }) {
-  const { ok, error, from: rawFrom, tab: rawTab } = await searchParams;
+  const { ok, error, from: rawFrom, tab: rawTab, track, layout, cars } = await searchParams;
   const from = rawFrom && /^[0-9a-f-]{36}$/.test(rawFrom) ? rawFrom : undefined;
   const tab: TabId = TABS.find((t) => t.id === rawTab)?.id ?? (from ? "setup" : "now");
+  const preselectedCars = cars ? cars.split(",").map((c) => c.trim()).filter(Boolean) : undefined;
 
   return (
     <div className="px-4 md:px-8 xl:px-12 py-12">
@@ -60,7 +64,17 @@ export default async function RaceControlPage({
         </p>
       )}
 
-      {tab === "clips" ? <Clips /> : <Control from={from} tab={tab} />}
+      {tab === "clips" ? (
+        <Clips />
+      ) : (
+        <Control
+          from={from}
+          tab={tab}
+          preselectedTrack={track}
+          preselectedLayout={layout}
+          preselectedCars={preselectedCars}
+        />
+      )}
     </div>
   );
 }
@@ -137,9 +151,19 @@ async function Clips() {
 /** Tells an action which tab to come back to. */
 const Back = ({ tab }: { tab: TabId }) => <input type="hidden" name="tab" value={tab} />;
 
-type Ready = Extract<Model, { state: "ready" }>;
-
-async function Control({ from, tab }: { from?: string; tab: TabId }) {
+async function Control({
+  from,
+  tab,
+  preselectedTrack,
+  preselectedLayout,
+  preselectedCars,
+}: {
+  from?: string;
+  tab: TabId;
+  preselectedTrack?: string;
+  preselectedLayout?: string;
+  preselectedCars?: string[];
+}) {
   let model: Model | null;
   try {
     model = await bff.raceControl(from);
@@ -299,125 +323,18 @@ async function Control({ from, tab }: { from?: string; tab: TabId }) {
 
       )}
       {tab === "setup" && (
-      <RaceSetupForm model={model} fromName={races.find((r) => r.id === from)?.name} warning={restartWarning("this race")} />
-
+        <RaceSetupForm
+          catalog={model.catalog}
+          setup={model.setup}
+          fromName={races.find((r) => r.id === from)?.name}
+          preselectedTrack={preselectedTrack}
+          preselectedLayout={preselectedLayout}
+          preselectedCars={preselectedCars}
+          warning={restartWarning("this race")}
+          action={setUpRace}
+        />
       )}
+      {tab === "upload" && <ContentUploader catalog={model.catalog} />}
     </div>
-  );
-}
-
-function RaceSetupForm({
-  model: { catalog, setup },
-  fromName,
-  warning,
-}: {
-  model: Ready;
-  fromName?: string;
-  warning: string;
-}) {
-  const field = "mt-1 w-full rounded-md border border-line bg-ink px-3 py-2 text-sm [color-scheme:dark]";
-  const label = "block font-mono text-[11px] font-bold uppercase tracking-widest text-muted";
-  const picked = `${setup.track}|${setup.layout}`;
-  return (
-    <section id="setup" className="scroll-mt-24 rounded-xl border border-line bg-panel p-6">
-      <h2 className="font-display text-2xl font-extrabold">Set up a race</h2>
-      <p className="mt-1 text-sm text-muted">
-        {fromName ? `Starting from ${fromName}. ` : ""}
-        Pick a track and any cars on the server, then start it now or save it as a mode. Saving with a mode&apos;s name
-        changes that mode.
-      </p>
-      <form action={setUpRace} className="mt-5 space-y-5">
-        <Back tab="setup" />
-        <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
-          <div>
-            <label className={label} htmlFor="setup-name">
-              Name
-            </label>
-            <input id="setup-name" name="name" required maxLength={60} defaultValue="Quick Race" className={field} />
-          </div>
-          <div>
-            <label className={label} htmlFor="setup-track">
-              Track
-            </label>
-            <select id="setup-track" name="track" defaultValue={picked} className={field}>
-              {catalog.tracks.map((t) => (
-                <option key={`${t.track}|${t.layout}`} value={`${t.track}|${t.layout}`}>
-                  {t.name} ({Math.min(t.slots, catalog.maxClients)} grid slots)
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <fieldset>
-          <legend className={label}>Cars</legend>
-          <p className="mt-1 text-xs text-muted">The grid fills every slot, taking the cars in turn.</p>
-          <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-            {catalog.cars.map((c) => (
-              <label key={c.id} className="cursor-pointer">
-                <input type="checkbox" name="cars" value={c.id} defaultChecked={setup.cars.includes(c.id)} className="peer sr-only" />
-                <span className="block truncate rounded-md border border-line px-3 py-1.5 text-sm text-muted peer-checked:border-racing peer-checked:bg-racing/15 peer-checked:text-cream peer-focus-visible:ring-2 peer-focus-visible:ring-white">
-                  {c.name}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div>
-            <label className={label} htmlFor="setup-practice">
-              Practice (min)
-            </label>
-            <input id="setup-practice" name="practice" type="number" min={0} max={1440} defaultValue={setup.practice} className={field} />
-          </div>
-          <div>
-            <label className={label} htmlFor="setup-qualify">
-              Qualifying (min)
-            </label>
-            <input id="setup-qualify" name="qualify" type="number" min={0} max={120} defaultValue={setup.qualify} className={field} />
-          </div>
-          <div>
-            <label className={label} htmlFor="setup-race">
-              Race
-            </label>
-            <div className="flex gap-2">
-              <input id="setup-race" name="race" type="number" min={0} max={180} defaultValue={setup.race} className={field} />
-              <select name="raceIn" defaultValue={setup.raceIn} aria-label="Race length in" className={field}>
-                <option value="Laps">laps</option>
-                <option value="Time">min</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label className={label} htmlFor="setup-time">
-              Time of day
-            </label>
-            <input id="setup-time" name="timeOfDay" type="time" defaultValue={setup.timeOfDay} className={field} />
-          </div>
-        </div>
-        <p className="text-xs text-muted">Set a session to 0 to skip it. 1440 minutes of practice keeps the server open all day.</p>
-
-        <div className="flex flex-wrap gap-3">
-          <ConfirmButton
-            name="intent"
-            value="start"
-            confirm={warning}
-            pending="Working…"
-            className="rounded-md bg-racing px-5 py-2 text-sm font-bold text-ink hover:brightness-110 disabled:opacity-60"
-          >
-            Start now
-          </ConfirmButton>
-          <ConfirmButton
-            name="intent"
-            value="save"
-            pending="Working…"
-            className="rounded-md border border-line px-5 py-2 text-sm font-bold hover:border-cream disabled:opacity-60"
-          >
-            Save as a mode
-          </ConfirmButton>
-        </div>
-      </form>
-    </section>
   );
 }

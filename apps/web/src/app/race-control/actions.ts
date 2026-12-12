@@ -8,7 +8,7 @@ import { bff } from "@/data/bff";
 // Anyone who can open /race-control can use these. They go to the BFF over the private network;
 // the BFF holds the panel login and clears its race caches after every change.
 
-const TABS = ["now", "modes", "setup", "clips"];
+const TABS = ["now", "modes", "setup", "upload", "clips"];
 
 /** Back to race control on the tab the form was on, with the result. */
 function done(result: ActionResult, form?: FormData): never {

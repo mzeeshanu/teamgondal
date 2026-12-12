@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
-import { HiddenClipsRequest, isTab, RaceRef, ScheduleRequest, SetupRequest } from "@tg/contracts";
+import { ContentKind, HiddenClipsRequest, isTab, RaceRef, ScheduleRequest, SetupRequest } from "@tg/contracts";
 import { config } from "./config";
 import { content, setHiddenClips } from "./sources/api";
 import { liveFeed, liveMap } from "./sources/liveFeed";
@@ -88,6 +88,22 @@ export function createApp({ siteUrl = process.env.SITE_URL ?? "https://teamgonda
   app.post("/v1/race-control/setup", async (c) => {
     const r = await body(c, SetupRequest);
     return r ? c.json(await actions.setup(r.setup, r.start)) : c.json({ ok: false, message: "Check the race name, cars and session lengths." }, 400);
+  });
+
+  app.post("/v1/race-control/upload", async (c) => {
+    const form = await c.req.formData().catch(() => null);
+    if (!form) return c.json({ ok: false, message: "Expected a multipart upload." }, 400);
+    const kind = ContentKind.safeParse(form.get("kind"));
+    if (!kind.success) return c.json({ ok: false, message: "Choose whether you are uploading cars or tracks." }, 400);
+    const paths = form.getAll("path").map(String);
+    const files = form.getAll("file");
+    if (paths.length === 0 || paths.length !== files.length || files.some((f) => !(f instanceof File))) {
+      return c.json({ ok: false, message: "Upload payload was incomplete." }, 400);
+    }
+    const wait = form.get("wait") !== "0";
+    const entries = paths.map((p, i) => ({ path: p, file: files[i] as File }));
+    const result = await actions.upload(kind.data, entries, wait);
+    return c.json(result, result.ok ? 200 : 400);
   });
 
   app.onError((err, c) => {
